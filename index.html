@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>2026, la vuelta al mundo en diez historias</title>
+    <link rel="stylesheet" href="https://file.epdata.es/biblioteca/262/css2.css">
+</head>
+
+<body style="margin: 0;">
+    <!-- ======================= LO QUE SE SUBE A LA PLATAFORMA DE PLUGINS: DESDE AQUÍ… ======================= -->
+    <div id="I_MUN" lang="es">
+<style>
+/* ==========================================================================================================================
+   I_MUN · SCROLLYTELLING CON GLOBO · EpData (Europa Press)
+   Todo el contenido sale de datos.json: portada, capítulos (lugar, textos y fotos) y pie. El HTML no se toca.
+   Todo el CSS cuelga de #I_MUN (el div raíz): nada global ni del body. Las animaciones también llevan el ID en su nombre.
+   Disposición, según el ancho y el alto de la escena (la elige el JS):
+   - .gp-lateral (820 px o más y más ancha que alta): textos a la izquierda y el país en el hueco de la derecha
+   - .gp-apilado (el resto, también el móvil y la web de 640 px): título arriba, texto abajo y el país en medio
+   - .gp-xl (1100 px o más): lo mismo que lateral, con más aire
+   Si la web tiene una cabecera fija encima, su alto va en --gp-top (por ejemplo, #I_MUN { --gp-top: 60px; })
+   ========================================================================================================================== */
+#I_MUN { --gp-css: 7;     /* versión de este CSS: la misma que VERSION_CSS en el JS (súbela en los dos a la vez si cambias el CSS) */
+  --gp-alto: calc(100vh - var(--gp-top, 0px));
+  position: relative; background: #fff; color: #1a1a1a; font-family: Roboto, Arial, sans-serif; font-size: 1rem; line-height: 1.4; max-width: 1180px; margin: 0 auto; }
+@supports (height: 100svh) { #I_MUN { --gp-alto: calc(100svh - var(--gp-top, 0px)); } }
+#I_MUN *, #I_MUN *::before, #I_MUN *::after { box-sizing: border-box; }
+#I_MUN :focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+#I_MUN .gp-oculto { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Portada: ocupa toda la pantalla (titular, entradilla y la pista para hacer scroll) ---------- */
+#I_MUN .gp-portada { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 24px 18px 32px; }
+#I_MUN .gp-portada-in { width: 100%; max-width: 31rem; }
+#I_MUN .gp-titular { font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: min(2.375rem, 7.6vw); line-height: 1.18; color: #000; margin: 0 0 20px; text-wrap: balance; }
+#I_MUN .gp-titular:empty { display: none; }
+#I_MUN .gp-entradilla { font-size: min(1.25rem, 5.2vw); line-height: 1.3; color: #6f6f6f; margin: 0; text-wrap: pretty; }
+#I_MUN .gp-entradilla strong { font-weight: 700; color: #5f5f5f; }
+#I_MUN .gp-pista { display: flex; align-items: center; justify-content: center; gap: min(28px, 5vw); margin: min(44px, 9vw) 0 0; }
+#I_MUN .gp-pista-iconos { display: flex; align-items: flex-end; gap: min(28px, 5vw); flex: none; }
+#I_MUN .gp-pista img { display: block; height: min(80px, 18vw); width: auto; }
+#I_MUN .gp-raton { animation: I_MUN-raton 1.8s ease-in-out infinite; }
+#I_MUN .gp-mano { animation: I_MUN-mano 1.8s ease-in-out .3s infinite; }
+#I_MUN .gp-pista p { margin: 0; max-width: 9.5em; font-size: min(1.25rem, 5vw); line-height: 1.2; font-style: italic; color: #6b9bd6; }
+
+/* Entrada, solo con opacidad: primero el titular, después la entradilla, la pista y el resto */
+#I_MUN.gp-entrada .gp-titular, #I_MUN.gp-entrada .gp-entradilla, #I_MUN.gp-entrada .gp-pista, #I_MUN.gp-entrada .gp-scrolly, #I_MUN.gp-entrada .gp-pie { opacity: 0; }
+#I_MUN.gp-entra .gp-titular { opacity: 1; transition: opacity 1.1s ease; }
+#I_MUN.gp-entra .gp-entradilla { opacity: 1; transition: opacity .7s ease .8s; }
+#I_MUN.gp-entra .gp-pista { opacity: 1; transition: opacity .7s ease 1.4s; }
+#I_MUN.gp-entra .gp-scrolly, #I_MUN.gp-entra .gp-pie { opacity: 1; transition: opacity .7s ease 1.2s; }
+
+/* ---------- Escena fija: el globo ocupa toda la pantalla y encima van el título del capítulo, los textos y la galería ---------- */
+#I_MUN .gp-scrolly { position: relative; }
+#I_MUN .gp-escena { position: -webkit-sticky; position: sticky; top: var(--gp-top, 0px); z-index: 1; height: var(--gp-alto); overflow: hidden; background: #fff; }
+#I_MUN .gp-lienzo { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+#I_MUN .gp-lienzo.gp-agarrado { cursor: grabbing; }
+/* los pasos del scroll pasan por encima de la escena, invisibles y sin capturar el ratón: marcan cuándo cambia cada cosa */
+#I_MUN .gp-pasos { position: relative; z-index: 2; margin-top: calc(-1 * var(--gp-alto)); pointer-events: none; }
+#I_MUN .gp-paso { height: calc(var(--gp-alto) * var(--gp-h, 1)); }
+
+/* Progreso: a todo lo ancho, arriba, en negro */
+#I_MUN .gp-progreso { position: absolute; top: 0; left: 0; right: 0; z-index: 6; height: 3px; background: #e2e2e2; overflow: hidden; }
+#I_MUN .gp-progreso span { display: block; width: 100%; height: 100%; background: #000; transform: scaleX(0); transform-origin: 0 50%; }
+
+/* Título del capítulo: «Capítulo 1 - Lugar» y, debajo, el título. Aparece al llegar al país y se va al salir */
+#I_MUN .gp-cabecera { position: absolute; z-index: 4; left: var(--gp-col-x, 14px); top: var(--gp-cab-y, 16px); width: var(--gp-col-w, auto); max-width: calc(100% - 28px);
+  margin: 0; padding: 10px 14px 12px; background: #fff; pointer-events: none;
+  opacity: 0; transform: translateY(-6px); visibility: hidden; transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
+#I_MUN.gp-apilado .gp-cabecera { width: auto; right: auto; }
+#I_MUN .gp-cabecera.gp-visible { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+#I_MUN .gp-cab-cap { margin: 0 0 3px; font-size: 1rem; line-height: 1.3; color: #6f6f6f; }
+#I_MUN .gp-cab-tit { margin: 0; font-family: Merriweather, Georgia, serif; font-weight: 700; font-size: 1.25rem; line-height: 1.22; color: #000; text-wrap: balance; }
+#I_MUN.gp-lateral .gp-cab-tit { font-size: 1.5rem; }
+#I_MUN.gp-xl .gp-cab-tit { font-size: 1.75rem; }
+
+/* Aviso mientras se cargan los contornos (o si fallan) */
+#I_MUN .gp-aviso { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 6px 12px; background: #fff; color: #6f6f6f; font-size: 1rem; text-align: center; }
+#I_MUN .gp-aviso:empty { display: none; }
+
+/* ---------- Textos: uno por llave de textos-capitulo; aparece uno y se va el anterior ---------- */
+#I_MUN .gp-tarjetas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+#I_MUN .gp-tarjeta, #I_MUN .gp-galeria { position: absolute; left: var(--gp-col-x, 14px); width: var(--gp-col-w, calc(100% - 28px)); top: var(--gp-zona-y0, 120px); bottom: var(--gp-zona-y1, 14px);
+  display: flex; flex-direction: column; justify-content: center; margin: 0; pointer-events: none;
+  opacity: 0; transform: translateY(12px); visibility: hidden; transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }
+#I_MUN.gp-apilado .gp-tarjeta, #I_MUN.gp-apilado .gp-galeria { justify-content: flex-end; }
+#I_MUN .gp-tarjeta.gp-visible, #I_MUN .gp-galeria.gp-visible { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+#I_MUN .gp-tarjeta-in { pointer-events: auto; max-height: var(--gp-tarjeta-max, 100%); overflow: auto; background: #fff; padding: 15px 18px 16px; font-size: 1rem; line-height: 1.55; color: #1a1a1a; }
+#I_MUN.gp-xl .gp-tarjeta-in { font-size: 1.0625rem; }
+/* cada caja de texto (y la galería), entre dos rayas a todo lo ancho: arriba, negra; abajo, gris y fina */
+#I_MUN .gp-tarjeta-in, #I_MUN .gp-gal-in { border-top: 3px solid #000; border-bottom: 1px solid #c4c4c4; }
+#I_MUN .gp-tarjeta-in p { margin: 0; text-align: left; text-wrap: pretty; }
+#I_MUN .gp-tarjeta-in p + p { margin-top: .7em; }
+#I_MUN .gp-tarjeta-in strong { font-weight: 700; }
+/* cada palabra, con su hover: subrayado fino en negro */
+#I_MUN .gp-palabra { text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: transparent;
+  transition: text-decoration-color .15s ease, color .15s ease; }
+#I_MUN .gp-palabra:hover { color: #000; text-decoration-color: #000; }
+
+/* ---------- Gobiernos (JSON enlazado con «gobiernos»): al pasar por encima de un territorio (o tocarlo), sus gobernantes.
+   En el mapa, sin colores: los que cambian de gobierno, con contorno negro. La leyenda y la pista, en una esquina del mapa ---------- */
+#I_MUN .gp-lienzo.gp-sobre { cursor: pointer; }
+#I_MUN .gp-popup { position: absolute; left: 0; top: 0; z-index: 7; max-width: min(27rem, calc(100% - 16px)); margin: 0; padding: 9px 12px 10px; background: #fff;
+  border: 1px solid #dcdcdc; border-top: 2px solid #000; color: #1a1a1a; font-size: 1rem; line-height: 1.45; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility .15s; }
+#I_MUN .gp-popup.gp-visible { opacity: 1; visibility: visible; }
+#I_MUN .gp-pop-pais { margin: 0 0 3px; font-weight: 700; }
+#I_MUN .gp-pop-gob { margin: 0; text-wrap: pretty; }
+#I_MUN .gp-pop-fecha { color: #8a8a8a; white-space: nowrap; }
+#I_MUN .gp-pop-nota { margin: 5px 0 0; color: #6f6f6f; text-wrap: pretty; }
+/* cadena de gobernantes: uno por línea y, a la izquierda, una flecha de arriba abajo del primero al último */
+#I_MUN .gp-pop-cadena { position: relative; padding-left: 20px; }
+#I_MUN .gp-pop-cadena::before { content: ""; position: absolute; left: 5px; top: .75em; bottom: .9em; width: 0; border-left: 1.5px solid #6f6f6f; }
+#I_MUN .gp-pop-cadena::after { content: ""; position: absolute; left: 1.6px; bottom: .78em; width: 6px; height: 6px; border-right: 1.5px solid #6f6f6f;
+  border-bottom: 1.5px solid #6f6f6f; transform: rotate(45deg); }
+#I_MUN .gp-pop-paso { margin: 0; text-wrap: pretty; }
+#I_MUN .gp-pop-paso + .gp-pop-paso { margin-top: 5px; }
+#I_MUN .gp-gob-antes, #I_MUN .gp-gob-ahora { text-decoration-line: underline; text-decoration-color: var(--gp-c); text-decoration-thickness: 3px;
+  text-underline-offset: 4px; text-decoration-skip-ink: none; }
+#I_MUN .gp-gob-antes { color: #6f6f6f; }
+#I_MUN .gp-gob-ahora { color: #000; }
+#I_MUN .gp-gob-flecha { margin: 0 .35em; color: #8a8a8a; }
+#I_MUN .gp-leyenda { position: absolute; z-index: 4; right: 26px; bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px;
+  max-width: calc(100% - 28px); margin: 0; padding: 7px 12px 8px; background: #fff; color: #4d4d4d; font-size: 1rem; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+#I_MUN.gp-apilado .gp-leyenda { right: auto; bottom: auto; left: var(--gp-col-x, 14px); top: var(--gp-zona-y0, 120px); }
+#I_MUN .gp-leyenda.gp-visible { opacity: 1; visibility: visible; transition-delay: 0s; }
+#I_MUN .gp-ley-marca::before { content: ""; display: inline-block; box-sizing: border-box; width: 17px; height: 13px; margin: 0 6px 0 0; vertical-align: -2px;
+  border: 1.6px solid #1a1a1a; background: #f2f3f0; }
+#I_MUN .gp-ley-pista { font-style: italic; color: #5a87c0; }
+#I_MUN .gp-ley::before { content: ""; display: inline-block; width: 16px; height: 3px; margin: 0 6px 0 0; vertical-align: middle; background: var(--gp-c); }
+/* minihemiciclo con el resultado electoral (un punto por escaño) y, al lado, los partidos */
+#I_MUN .gp-pop-hemi { display: flex; align-items: flex-end; gap: 14px; margin: 8px 0 10px; }
+#I_MUN .gp-pop-hemi svg { flex: none; display: block; width: 132px; height: auto; }
+#I_MUN .gp-pop-partidos { margin: 0; padding: 0; list-style: none; }
+#I_MUN .gp-pop-partidos li { margin: 0; line-height: 1.4; white-space: nowrap; }
+#I_MUN .gp-pop-partidos li::before { content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 6px 0 0; background: var(--gp-c); }
+#I_MUN .gp-pop-partidos b { font-weight: 700; }
+#I_MUN .gp-pop-texto { margin: 0; text-wrap: pretty; }
+#I_MUN .gp-pop-texto + .gp-pop-texto { margin-top: 5px; }
+#I_MUN .gp-pop-texto strong { font-weight: 700; }
+#I_MUN .gp-pop-partido { color: var(--gp-c); font-weight: 700; }
+#I_MUN.gp-apilado .gp-leyenda { max-width: calc(100% - var(--gp-col-x, 14px) - 58px); }
+/* Zoom: + y − en una esquina del mapa (también Ctrl o ⌘ + rueda, pellizcando en el panel táctil o con dos dedos) */
+/* Arriba a la derecha: el índice plegado y, debajo, + y − */
+#I_MUN .gp-controles { position: absolute; z-index: 6; right: 26px; top: 26px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#I_MUN.gp-apilado .gp-controles { right: 12px; top: var(--gp-zona-y0, 120px); }
+#I_MUN .gp-zoom { display: flex; flex-direction: column; }
+#I_MUN .gp-indice { position: relative; z-index: 2; }
+#I_MUN .gp-zoom { position: relative; z-index: 1; }
+#I_MUN .gp-indice[hidden] { display: none; }
+#I_MUN .gp-indice-btn { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0; padding: 0 10px; border: 1px solid #1a1a1a; border-radius: 0; background: #fff;
+  color: #1a1a1a; font: inherit; font-size: 1rem; cursor: pointer; }
+#I_MUN .gp-indice-btn:hover { background: #f3f3f3; }
+#I_MUN .gp-indice-btn:focus-visible, #I_MUN .gp-indice-item:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+/* tres rayas */
+#I_MUN .gp-indice-ico { position: relative; display: block; width: 14px; height: 2px; background: #1a1a1a; }
+#I_MUN .gp-indice-ico::before, #I_MUN .gp-indice-ico::after { content: ""; position: absolute; left: 0; width: 14px; height: 2px; background: #1a1a1a; }
+#I_MUN .gp-indice-ico::before { top: -5px; }
+#I_MUN .gp-indice-ico::after { top: 5px; }
+#I_MUN .gp-indice-lista { position: absolute; right: 0; top: calc(100% + 6px); width: max-content; min-width: 15rem; max-width: min(24rem, calc(100vw - 24px)); max-height: min(70vh, 30rem);
+  overflow: auto; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid #dcdcdc; border-top: 2px solid #000; }
+#I_MUN .gp-indice-lista[hidden] { display: none; }
+#I_MUN .gp-indice-lista li { margin: 0; }
+#I_MUN .gp-indice-item { display: block; width: 100%; margin: 0; padding: 6px 14px 6px 12px; border: 0; border-left: 3px solid transparent; background: none;
+  color: #1a1a1a; font: inherit; font-size: 1rem; line-height: 1.35; text-align: left; cursor: pointer; text-wrap: pretty; }
+#I_MUN .gp-indice-item:hover { background: #f3f3f3; color: #000; }
+#I_MUN .gp-indice-item[aria-current="step"] { border-left-color: #000; font-weight: 700; }
+/* lo que aún no se ha visto, más claro (pero se puede saltar a ello) */
+#I_MUN .gp-indice-item.gp-futuro { color: #8a8a8a; }
+#I_MUN .gp-zoom-btn { position: relative; display: block; width: 32px; height: 32px; margin: 0; padding: 0; border: 1px solid #1a1a1a; border-radius: 0; background: #fff; cursor: pointer; }
+#I_MUN .gp-zoom-btn + .gp-zoom-btn { border-top: 0; }
+#I_MUN .gp-zoom-btn::before, #I_MUN .gp-zoom-btn[data-z="1"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: #1a1a1a; }
+#I_MUN .gp-zoom-btn[data-z="1"]::after { transform: rotate(90deg); }
+#I_MUN .gp-zoom-btn:hover { background: #f3f3f3; }
+#I_MUN .gp-zoom-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+#I_MUN .gp-zoom-btn:disabled { cursor: default; background: #fff; }
+#I_MUN .gp-zoom-btn:disabled::before, #I_MUN .gp-zoom-btn:disabled::after { background: #c4c4c4; }
+
+/* ---------- Galería: las fotos del capítulo con su pie; se pasa con las flechas, deslizando o con el teclado ---------- */
+#I_MUN .gp-gal-in { pointer-events: auto; display: flex; flex-direction: column; max-height: 100%; background: #fff; padding: 14px 14px 14px; }
+#I_MUN .gp-gal-marco { position: relative; flex: none; width: 100%; height: 240px; background: #efefef; overflow: hidden; touch-action: pan-y; }
+#I_MUN .gp-gal-marco img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; opacity: 0; transition: opacity .4s ease; }
+#I_MUN .gp-gal-marco img.gp-on { opacity: 1; }
+/* "fotos_borrosas": true en datos.json: irreconocibles (aumentadas para que el desenfoque no deje bordes claros) */
+#I_MUN.gp-fotos-borrosas .gp-gal-marco img { filter: blur(22px) saturate(.9); transform: scale(1.15); }
+#I_MUN .gp-gal-pie { display: flex; align-items: flex-start; gap: 14px; margin-top: 10px; }
+#I_MUN .gp-gal-texto { flex: 1 1 auto; min-width: 0; min-height: 4.2em; margin: 0; font-size: 1rem; line-height: 1.4; color: #3d3d3d; text-wrap: pretty; }
+#I_MUN .gp-gal-credito { color: #8a8a8a; }
+#I_MUN .gp-gal-nav { flex: none; display: flex; align-items: center; gap: 6px; }
+#I_MUN .gp-gal-cuenta { min-width: 3.4em; font-size: 1rem; color: #6f6f6f; text-align: center; font-variant-numeric: tabular-nums; }
+#I_MUN .gp-gal-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid #1a1a1a; border-radius: 0; background: #fff; cursor: pointer; }
+#I_MUN .gp-gal-btn::before { content: ""; width: 8px; height: 8px; border-right: 2px solid #1a1a1a; border-bottom: 2px solid #1a1a1a; }
+#I_MUN .gp-gal-btn[data-d="-1"]::before { transform: translateX(2px) rotate(135deg); }
+#I_MUN .gp-gal-btn[data-d="1"]::before { transform: translateX(-2px) rotate(-45deg); }
+#I_MUN .gp-gal-btn:hover { background: #f3f3f3; }
+#I_MUN .gp-galeria.gp-una .gp-gal-nav { display: none; }
+#I_MUN.gp-apilado .gp-gal-pie { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 8px; }
+#I_MUN.gp-apilado .gp-gal-nav { order: -1; align-self: flex-end; }
+#I_MUN.gp-apilado .gp-gal-texto { min-height: 2.8em; }
+
+/* ---------- Pie: raya gris, notas, fuentes y firma ---------- */
+#I_MUN .gp-pie { margin: 0; padding: 12px 18px 0; color: #6f6f6f; font-size: 1rem; line-height: 1.45; }
+#I_MUN .gp-pie::before { content: ""; display: block; height: 1px; margin: 0 0 12px; background: #dcdcdc; }
+#I_MUN .gp-pie:empty { display: none; }
+#I_MUN .gp-pie p { margin: 0; text-wrap: pretty; }
+#I_MUN .gp-pie-bloque + .gp-pie-bloque, #I_MUN .gp-firma { margin-top: 10px; }
+#I_MUN .gp-pie-tit { font-weight: 700; }
+/* llamadas a las notas del pie, en pequeño; en los textos, la nota se ve al pasar por encima (o al tocarla) */
+#I_MUN .gp-pie sup, #I_MUN .gp-entradilla sup, #I_MUN .gp-tarjeta sup { font-size: .7em; font-weight: 400; line-height: 0; vertical-align: .5em; }
+#I_MUN .gp-llamada { cursor: help; padding: 0 .2em; margin: 0 -.1em; text-decoration: underline dotted; text-underline-offset: 2px; }
+#I_MUN .gp-globo { position: absolute; left: 0; top: 0; z-index: 30; max-width: min(18rem, calc(100% - 16px)); margin: 0; padding: 9px 12px 10px; background: #fff;
+  border: 1px solid #dcdcdc; border-top: 2px solid #000; color: #1a1a1a; font-size: 1rem; line-height: 1.4; text-wrap: pretty; pointer-events: none;
+  opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility .15s; }
+#I_MUN .gp-globo.gp-visible { opacity: 1; visibility: visible; }
+
+@keyframes I_MUN-raton { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@keyframes I_MUN-mano { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #I_MUN .gp-cabecera, #I_MUN .gp-tarjeta, #I_MUN .gp-galeria, #I_MUN .gp-gal-marco img, #I_MUN .gp-palabra { transition: none; }
+  #I_MUN .gp-raton, #I_MUN .gp-mano { animation: none; }
+}
+</style>
+
+        <!-- ============ PORTADA (titular y entradilla salen de datos.json) ============ -->
+        <header class="gp-portada">
+            <div class="gp-portada-in">
+                <h2 class="gp-titular"></h2>
+                <p class="gp-entradilla"></p>
+                <div class="gp-pista">
+                    <div class="gp-pista-iconos" aria-hidden="true">
+                        <img class="gp-raton" src="https://file.epdata.es/biblioteca/246/raton.png" alt="" height="80">
+                        <img class="gp-mano" src="https://file.epdata.es/biblioteca/246/mano.png" alt="" height="80">
+                    </div>
+                    <p>Haz scroll sobre este contenido para continuar</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============ GLOBO Y RECORRIDO (los pasos los crea el JS con los capítulos de datos.json) ============ -->
+        <div class="gp-scrolly">
+            <div class="gp-escena">
+                <canvas class="gp-lienzo" aria-hidden="true"></canvas>
+                <div class="gp-progreso" aria-hidden="true"><span></span></div>
+                <div class="gp-cabecera" aria-hidden="true"><p class="gp-cab-cap"></p><h3 class="gp-cab-tit"></h3></div>
+                <div class="gp-tarjetas" aria-hidden="true"></div>
+                <figure class="gp-galeria" aria-label="Galería de fotos">
+                    <div class="gp-gal-in">
+                        <div class="gp-gal-marco"></div>
+                        <div class="gp-gal-pie">
+                            <p class="gp-gal-texto" aria-live="polite"></p>
+                            <div class="gp-gal-nav">
+                                <button type="button" class="gp-gal-btn" data-d="-1" aria-label="Foto anterior"></button>
+                                <span class="gp-gal-cuenta"></span>
+                                <button type="button" class="gp-gal-btn" data-d="1" aria-label="Foto siguiente"></button>
+                            </div>
+                        </div>
+                    </div>
+                </figure>
+                <p class="gp-aviso" role="status"></p>
+            </div>
+            <div class="gp-pasos"></div>
+        </div>
+
+        <!-- ============ PIE (notas, fuentes y firma salen de datos.json) ============ -->
+        <footer class="gp-pie"></footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ==========================================================================================================================
+   I_MUN · SCROLLYTELLING CON GLOBO · EpData (Europa Press)
+   Todo cuelga del div raíz (#I_MUN) y el JS va encerrado: nada global, así que varios gráficos pueden convivir en una página.
+   Los contenidos salen de datos.json (ver «_ayuda» dentro del propio JSON). Para cambiar textos, lugares o fotos, solo se toca el JSON.
+   ========================================================================================================================== */
+
+/* ---------- Ajustes ---------- */
+const ID = 'I_MUN';                                                  // div raíz: el mismo ID que en el HTML y en el CSS
+const VERSION_CSS = '7';                                             // la misma que --gp-css en el CSS
+const FUENTES = 'https://file.epdata.es/biblioteca/262/css2.css';   // Merriweather y Roboto
+// JSON con los contenidos. Una ruta relativa se busca junto a main.js (con el CSS y el JS aparte) o junto a la página (con el HTML
+// integrado). Puede ser una URL completa (por ejemplo, de file.epdata.es). También se puede indicar con data-json="…" en el div raíz
+const DATOS = 'datos.json';
+// Contornos de países (Natural Earth 50m) y fronteras: los mismos del editor de mapas de EpData
+const URL_PAISES = 'https://file.epdata.es/biblioteca/230/ne-50m-admin-countries.geojson';
+const URL_FRONTERAS = 'https://file.epdata.es/biblioteca/52/adminpaises.geojson';
+// Cuánto scroll lleva cada paso, en pantallas: antes del primer capítulo, el título, cada texto, la galería y el final
+const ALTO = { inicio: 1, titulo: 0.7, texto: 0.9, galeria: 1.2, cierre: 1.1 };
+const DISPARO = 0.5;              // un paso se activa cuando su borde de arriba cruza esta altura de la pantalla (0 arriba, 1 abajo)
+const GIRO = 4;                   // grados por segundo que gira el globo solo, antes del primer capítulo y al final
+const DERIVA = 0.07, DERIVA_MS = 14000;   // ya en el país, el mapa se acerca poco a poco un 7% en 14 segundos
+const AIRE = 0.74;
+// Puntos de «puntos-calor»: color, radio (px) y aparición en pop, uno cada POP_PASO ms
+const PUNTOS = { color: '#1f5fbf', radio: 3.4, radioMovil: 2.8 };
+const POP_PASO = 14, POP_MS = 420;
+// Zoom del lector: como mucho, unos ZOOM_MAX_GRADOS en el lado corto del mapa; cada clic en + o −, por ZOOM_PASO
+const ZOOM_MAX_GRADOS = 1.5, ZOOM_PASO = 1.7;
+// «señalar»: el círculo se dibuja en SENAL_MS y luego aparece su texto
+const SENAL_MS = 750;
+// Intro: un punto rojo por país o región; aparece (con un pop) cuando el giro lo pone de frente, a menos de INTRO_FRENTE radianes del centro
+const PUNTOS_INTRO = { color: '#cc0000', radio: 4.6, radioMovil: 3.8 };
+const INTRO_FRENTE = 1.05, INTRO_PASO = 90, INTRO_JUNTOS = 1.5 * Math.PI / 180;                // el país ocupa como mucho este tanto del hueco libre (el resto, para que se vea lo que lo rodea)
+const ANCHO_LATERAL = 820;        // desde este ancho (y si la escena es más ancha que alta), textos a la izquierda y país a la derecha
+const ANCHO_XL = 1100;            // desde aquí, con más aire
+const FINAL_MIN = 12;             // los párrafos no acaban en una línea de menos de estos caracteres
+// Gobiernos (un JSON enlazado con «gobiernos» en un capítulo): color de cada bloque en el mapa y en las rayas del antes y después.
+// Se colorea con el gobierno actual (el último corte del JSON); el antes y después sale en un popup al pasar por encima de cada territorio
+const BLOQUES = {
+  derecha: { nombre: 'Derecha', color: '#2c6fb7' },
+  izquierda: { nombre: 'Izquierda', color: '#d1352f' },
+  centro: { nombre: 'Centro', color: '#9a7fc4' },
+  transicion: { nombre: 'Transición', color: '#a3a3a3' },
+  noclasificado: { nombre: 'Sin clasificar', color: '#c9bf9f' }
+};
+// Zonas que se pueden quitar de lo destacado con «excluir» en un capítulo: lo del país que queda al este de la línea discontinua (en
+// disputa) de la capa de fronteras dentro de la caja vuelve al gris. Se recorta con esa misma línea, así que el corte coincide con ella
+const EXCLUSIONES = {
+  'altos del golan': { cods: ['ISR'], caja: [35.45, 32.55, 36.05, 33.5] },
+  'golan': 'altos del golan'
+};
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+// Colores de Positron (los del editor de mapas): mar, tierra, países no destacados, fronteras, contorno del destacado y su nombre
+const COLORES = { mar: '#c2c8ca', tierra: '#f2f3f0', gris: '#d9d9d9', borde: '#b3b3b3', contorno: '#8f8f8f', nombre: '#8c4e4e' };
+
+/* ---------- Regiones que se pueden poner en «lugar» (además de cualquier país) ---------- */
+// continente: el de Natural Earth; iso: lista de países; caja: [oeste, sur, este, norte] para encuadrar; ll: dónde va su nombre
+const LATAM = ['MEX', 'GTM', 'HND', 'SLV', 'NIC', 'CRI', 'PAN', 'CUB', 'DOM', 'HTI', 'PRI', 'COL', 'VEN', 'ECU', 'PER', 'BOL', 'CHL', 'ARG', 'URY', 'PRY', 'BRA'];
+const ORIENTE = ['ISR', 'PSX', 'PSE', 'LBN', 'SYR', 'JOR', 'IRQ', 'IRN', 'SAU', 'YEM', 'OMN', 'ARE', 'QAT', 'BHR', 'KWT', 'TUR', 'EGY', 'CYP'];
+const UE = ['AUT', 'BEL', 'BGR', 'HRV', 'CYP', 'CZE', 'DNK', 'EST', 'FIN', 'FRA', 'DEU', 'GRC', 'HUN', 'IRL', 'ITA', 'LVA', 'LTU', 'LUX', 'MLT', 'NLD', 'POL', 'PRT', 'ROU', 'SVK', 'SVN', 'ESP', 'SWE'];
+const REGIONES = {
+  'europa': { nombre: 'Europa', continente: 'Europe', caja: [-10, 36, 34, 66], ll: [14, 50] },
+  'africa': { nombre: 'África', continente: 'Africa', caja: [-18, -35, 51, 37], ll: [20, 5] },
+  'asia': { nombre: 'Asia', continente: 'Asia', caja: [28, -9, 146, 62], ll: [92, 44] },
+  'oceania': { nombre: 'Oceanía', continente: 'Oceania', caja: [112, -47, 179, -1], ll: [134, -25] },
+  'america del norte': { nombre: 'América del Norte', continente: 'North America', caja: [-168, 8, -52, 72], ll: [-100, 46] },
+  'norteamerica': 'america del norte',
+  'america del sur': { nombre: 'América del Sur', continente: 'South America', caja: [-81, -55, -35, 12], ll: [-60, -14] },
+  'sudamerica': 'america del sur', 'suramerica': 'america del sur',
+  'latinoamerica': { nombre: 'Latinoamérica', iso: LATAM, caja: [-117, -55, -35, 32], ll: [-60, -12] },
+  'america latina': 'latinoamerica', 'hispanoamerica': 'latinoamerica', 'iberoamerica': 'latinoamerica',
+  'oriente proximo': { nombre: 'Oriente Próximo', iso: ORIENTE, caja: [26, 12, 62, 42], ll: [44, 28] },
+  'oriente medio': 'oriente proximo',
+  'union europea': { nombre: 'Unión Europea', iso: UE, caja: [-10, 35, 34, 69], ll: [14, 50] },
+  'ue': 'union europea'
+};
+// Otras formas de escribir algunos países (se buscan también los nombres de Natural Earth y los del navegador en castellano)
+const ALIAS = {
+  'rdc': ['COD'], 'rd congo': ['COD'], 'republica democratica del congo': ['COD'], 'congo kinsasa': ['COD'], 'congo kinshasa': ['COD'],
+  'congo': ['COG'], 'republica del congo': ['COG'], 'congo brazzaville': ['COG'],
+  'eeuu': ['USA'], 'ee uu': ['USA'], 'estados unidos': ['USA'], 'reino unido': ['GBR'], 'gran bretana': ['GBR'],
+  'palestina': ['PSX', 'PSE'], 'territorios palestinos': ['PSX', 'PSE'],
+  'birmania': ['MMR'], 'myanmar': ['MMR'], 'paises bajos': ['NLD'], 'holanda': ['NLD'], 'iran': ['IRN'], 'rusia': ['RUS'],
+  'chequia': ['CZE'], 'republica checa': ['CZE'], 'corea del sur': ['KOR'], 'corea del norte': ['PRK'], 'kosovo': ['KOS', 'XKX'],
+  'sahara occidental': ['SAH', 'ESH'], 'costa de marfil': ['CIV'], 'emiratos arabes unidos': ['ARE'], 'emiratos': ['ARE'], 'taiwan': ['TWN'],
+  'groenlandia': ['GRL'], 'macedonia del norte': ['MKD'], 'bosnia': ['BIH'], 'turquia': ['TUR'], 'siria': ['SYR'], 'sudan del sur': ['SSD']
+};
+// Zonas de un país que se pueden poner aparte en «lugar»: se destaca solo su trozo del contorno y lleva su propio nombre.
+// ref: un punto dentro de la zona. rotulo: dónde va su nombre si dentro no cabe (alinear 'der': el texto acaba junto a ese punto)
+const SUBZONAS = {
+  'gaza': { cods: ['PSX', 'PSE'], ref: [34.39, 31.42], rotulo: { ll: [34.2, 31.42], alinear: 'der' } },
+  'franja de gaza': 'gaza',
+  'cisjordania': { cods: ['PSX', 'PSE'], ref: [35.25, 31.95] }
+};
+
+/* d3-geo 3.1.2 · ISC · © Mike Bostock (https://github.com/d3/d3-geo). Solo lo que usa el globo, encerrado aquí dentro: no toca window */
+var geo=(()=>{var lt=Object.defineProperty;var He=Object.getOwnPropertyDescriptor;var Je=Object.getOwnPropertyNames;var Ke=Object.prototype.hasOwnProperty;var Qe=(n,t)=>{for(var r in t)lt(n,r,{get:t[r],enumerable:!0})},_e=(n,t,r,e)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Je(t))!Ke.call(n,i)&&i!==r&&lt(n,i,{get:()=>t[i],enumerable:!(e=He(t,i))||e.enumerable});return n};var be=n=>_e(lt({},"__esModule",{value:!0}),n);var si={};Qe(si,{geoArea:()=>Me,geoCentroid:()=>Ae,geoDistance:()=>ze,geoInterpolate:()=>Le,geoOrthographic:()=>We,geoPath:()=>Ze});function Fn(n,t){return n==null||t==null?NaN:n<t?-1:n>t?1:n>=t?0:NaN}function nr(n,t){return n==null||t==null?NaN:t<n?-1:t>n?1:t>=n?0:NaN}function jt(n){let t,r,e;n.length!==2?(t=Fn,r=(f,h)=>Fn(n(f),h),e=(f,h)=>n(f)-h):(t=n===Fn||n===nr?n:tr,r=n,e=n);function i(f,h,l=0,c=f.length){if(l<c){if(t(h,h)!==0)return c;do{let a=l+c>>>1;r(f[a],h)<0?l=a+1:c=a}while(l<c)}return l}function o(f,h,l=0,c=f.length){if(l<c){if(t(h,h)!==0)return c;do{let a=l+c>>>1;r(f[a],h)<=0?l=a+1:c=a}while(l<c)}return l}function u(f,h,l=0,c=f.length){let a=i(f,h,l,c-1);return a>l&&e(f[a-1],h)>-e(f[a],h)?a-1:a}return{left:i,center:u,right:o}}function tr(){return 0}function er(n){return n===null?NaN:+n}var Ut=jt(Fn),gi=Ut.right,pi=Ut.left,di=jt(er).center;var vi=Vt(Wt),wi=Vt(rr);function Vt(n){return function(t,r,e=r){if(!((r=+r)>=0))throw new RangeError("invalid rx");if(!((e=+e)>=0))throw new RangeError("invalid ry");let{data:i,width:o,height:u}=t;if(!((o=Math.floor(o))>=0))throw new RangeError("invalid width");if(!((u=Math.floor(u!==void 0?u:i.length/o))>=0))throw new RangeError("invalid height");if(!o||!u||!r&&!e)return t;let f=r&&n(r),h=e&&n(e),l=i.slice();return f&&h?(sn(f,l,i,o,u),sn(f,i,l,o,u),sn(f,l,i,o,u),hn(h,i,l,o,u),hn(h,l,i,o,u),hn(h,i,l,o,u)):f?(sn(f,i,l,o,u),sn(f,l,i,o,u),sn(f,i,l,o,u)):h&&(hn(h,i,l,o,u),hn(h,l,i,o,u),hn(h,i,l,o,u)),t}}function sn(n,t,r,e,i){for(let o=0,u=e*i;o<u;)n(t,r,o,o+=e,1)}function hn(n,t,r,e,i){for(let o=0,u=e*i;o<e;++o)n(t,r,o,o+u,e)}function rr(n){let t=Wt(n);return(r,e,i,o,u)=>{i<<=2,o<<=2,u<<=2,t(r,e,i+0,o+0,u),t(r,e,i+1,o+1,u),t(r,e,i+2,o+2,u),t(r,e,i+3,o+3,u)}}function Wt(n){let t=Math.floor(n);if(t===n)return ir(n);let r=n-t,e=2*n+1;return(i,o,u,f,h)=>{if(!((f-=h)>=u))return;let l=t*o[u],c=h*t,a=c+h;for(let s=u,p=u+c;s<p;s+=h)l+=o[Math.min(f,s)];for(let s=u,p=f;s<=p;s+=h)l+=o[Math.min(f,s+c)],i[s]=(l+r*(o[Math.max(u,s-a)]+o[Math.min(f,s+a)]))/e,l-=o[Math.max(u,s-c)]}}function ir(n){let t=2*n+1;return(r,e,i,o,u)=>{if(!((o-=u)>=i))return;let f=n*e[i],h=u*n;for(let l=i,c=i+h;l<c;l+=u)f+=e[Math.min(o,l)];for(let l=i,c=o;l<=c;l+=u)f+=e[Math.min(o,l+h)],r[l]=f/t,f-=e[Math.max(i,l-h)]}}var G=class{constructor(){this._partials=new Float64Array(32),this._n=0}add(t){let r=this._partials,e=0;for(let i=0;i<this._n&&i<32;i++){let o=r[i],u=t+o,f=Math.abs(t)<Math.abs(o)?t-(u-o):o-(u-t);f&&(r[e++]=f),t=u}return r[e]=t,this._n=e+1,this}valueOf(){let t=this._partials,r=this._n,e,i,o,u=0;if(r>0){for(u=t[--r];r>0&&(e=u,i=t[--r],u=e+i,o=i-(u-e),!o););r>0&&(o<0&&t[r-1]<0||o>0&&t[r-1]>0)&&(i=o*2,e=u+i,i==e-u&&(u=e))}return u}};var or=Array.prototype,yi=or.slice;var Ei=Math.sqrt(50),mi=Math.sqrt(10),Si=Math.sqrt(2);function*ur(n){for(let t of n)yield*t}function at(n){return Array.from(ur(n))}var Mi=fr(Math.random);function fr(n){return function(r,e=0,i=r.length){let o=i-(e=+e);for(;o;){let u=n()*o--|0,f=r[o+e];r[o+e]=r[u+e],r[u+e]=f}return r}}var I=1e-6,Zn=1e-12,q=Math.PI,k=q/2,jn=q/4,H=q*2,B=180/q,N=q/180,F=Math.abs,Ln=Math.atan,b=Math.atan2,E=Math.cos;var de=Math.exp,dt=Math.hypot,ve=Math.log;var w=Math.sin,cr=Math.sign||function(n){return n>0?1:n<0?-1:0},J=Math.sqrt,we=Math.tan;function ye(n){return n>1?0:n<-1?q:Math.acos(n)}function K(n){return n>1?k:n<-1?-k:Math.asin(n)}function Ht(n){return(n=w(n/2))*n}function D(){}function Un(n,t){n&&Kt.hasOwnProperty(n.type)&&Kt[n.type](n,t)}var Jt={Feature:function(n,t){Un(n.geometry,t)},FeatureCollection:function(n,t){for(var r=n.features,e=-1,i=r.length;++e<i;)Un(r[e].geometry,t)}},Kt={Sphere:function(n,t){t.sphere()},Point:function(n,t){n=n.coordinates,t.point(n[0],n[1],n[2])},MultiPoint:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)n=r[e],t.point(n[0],n[1],n[2])},LineString:function(n,t){vt(n.coordinates,t,0)},MultiLineString:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)vt(r[e],t,0)},Polygon:function(n,t){Qt(n.coordinates,t)},MultiPolygon:function(n,t){for(var r=n.coordinates,e=-1,i=r.length;++e<i;)Qt(r[e],t)},GeometryCollection:function(n,t){for(var r=n.geometries,e=-1,i=r.length;++e<i;)Un(r[e],t)}};function vt(n,t,r){var e=-1,i=n.length-r,o;for(t.lineStart();++e<i;)o=n[e],t.point(o[0],o[1],o[2]);t.lineEnd()}function Qt(n,t){var r=-1,e=n.length;for(t.polygonStart();++r<e;)vt(n[r],t,1);t.polygonEnd()}function un(n,t){n&&Jt.hasOwnProperty(n.type)?Jt[n.type](n,t):Un(n,t)}var wt=new G,Vn=new G,Ee,me,yt,Et,mt,Nn={point:D,lineStart:D,lineEnd:D,polygonStart:function(){wt=new G,Nn.lineStart=lr,Nn.lineEnd=ar},polygonEnd:function(){var n=+wt;Vn.add(n<0?H+n:n),this.lineStart=this.lineEnd=this.point=D},sphere:function(){Vn.add(H)}};function lr(){Nn.point=sr}function ar(){Se(Ee,me)}function sr(n,t){Nn.point=Se,Ee=n,me=t,n*=N,t*=N,yt=n,Et=E(t=t/2+jn),mt=w(t)}function Se(n,t){n*=N,t*=N,t=t/2+jn;var r=n-yt,e=r>=0?1:-1,i=e*r,o=E(t),u=w(t),f=mt*u,h=Et*o+f*E(i),l=f*e*w(i);wt.add(b(l,h)),yt=n,Et=o,mt=u}function Me(n){return Vn=new G,un(n,Nn),Vn*2}function St(n){return[b(n[1],n[0]),K(n[2])]}function pn(n){var t=n[0],r=n[1],e=E(r);return[e*E(t),e*w(t),w(r)]}function On(n,t){return n[0]*t[0]+n[1]*t[1]+n[2]*t[2]}function Wn(n,t){return[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]}function st(n,t){n[0]+=t[0],n[1]+=t[1],n[2]+=t[2]}function Dn(n,t){return[n[0]*t,n[1]*t,n[2]*t]}function Mt(n){var t=J(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);n[0]/=t,n[1]/=t,n[2]/=t}var yn,Hn,Jn,Kn,Qn,_n,bn,nt,Rt,Pt,xt,Re,Pe,Z,j,U,nn={sphere:D,point:kt,lineStart:_t,lineEnd:bt,polygonStart:function(){nn.lineStart=pr,nn.lineEnd=dr},polygonEnd:function(){nn.lineStart=_t,nn.lineEnd=bt}};function kt(n,t){n*=N,t*=N;var r=E(t);In(r*E(n),r*w(n),w(t))}function In(n,t,r){++yn,Jn+=(n-Jn)/yn,Kn+=(t-Kn)/yn,Qn+=(r-Qn)/yn}function _t(){nn.point=hr}function hr(n,t){n*=N,t*=N;var r=E(t);Z=r*E(n),j=r*w(n),U=w(t),nn.point=gr,In(Z,j,U)}function gr(n,t){n*=N,t*=N;var r=E(t),e=r*E(n),i=r*w(n),o=w(t),u=b(J((u=j*o-U*i)*u+(u=U*e-Z*o)*u+(u=Z*i-j*e)*u),Z*e+j*i+U*o);Hn+=u,_n+=u*(Z+(Z=e)),bn+=u*(j+(j=i)),nt+=u*(U+(U=o)),In(Z,j,U)}function bt(){nn.point=kt}function pr(){nn.point=vr}function dr(){xe(Re,Pe),nn.point=kt}function vr(n,t){Re=n,Pe=t,n*=N,t*=N,nn.point=xe;var r=E(t);Z=r*E(n),j=r*w(n),U=w(t),In(Z,j,U)}function xe(n,t){n*=N,t*=N;var r=E(t),e=r*E(n),i=r*w(n),o=w(t),u=j*o-U*i,f=U*e-Z*o,h=Z*i-j*e,l=dt(u,f,h),c=K(l),a=l&&-c/l;Rt.add(a*u),Pt.add(a*f),xt.add(a*h),Hn+=c,_n+=c*(Z+(Z=e)),bn+=c*(j+(j=i)),nt+=c*(U+(U=o)),In(Z,j,U)}function Ae(n){yn=Hn=Jn=Kn=Qn=_n=bn=nt=0,Rt=new G,Pt=new G,xt=new G,un(n,nn);var t=+Rt,r=+Pt,e=+xt,i=dt(t,r,e);return i<Zn&&(t=_n,r=bn,e=nt,Hn<I&&(t=Jn,r=Kn,e=Qn),i=dt(t,r,e),i<Zn)?[NaN,NaN]:[b(r,t)*B,K(e/i)*B]}function At(n,t){function r(e,i){return e=n(e,i),t(e[0],e[1])}return n.invert&&t.invert&&(r.invert=function(e,i){return e=t.invert(e,i),e&&n.invert(e[0],e[1])}),r}function $t(n,t){return F(n)>q&&(n-=Math.round(n/H)*H),[n,t]}$t.invert=$t;function wr(n,t,r){return(n%=H)?t||r?At(te(n),ee(t,r)):te(n):t||r?ee(t,r):$t}function ne(n){return function(t,r){return t+=n,F(t)>q&&(t-=Math.round(t/H)*H),[t,r]}}function te(n){var t=ne(n);return t.invert=ne(-n),t}function ee(n,t){var r=E(n),e=w(n),i=E(t),o=w(t);function u(f,h){var l=E(h),c=E(f)*l,a=w(f)*l,s=w(h),p=s*r+c*e;return[b(a*i-p*o,c*r-s*e),K(p*i+a*o)]}return u.invert=function(f,h){var l=E(h),c=E(f)*l,a=w(f)*l,s=w(h),p=s*i-a*o;return[b(a*i+s*o,c*r+p*e),K(p*r-c*e)]},u}function yr(n,t,r,e,i,o){if(r){var u=E(t),f=w(t),h=e*r;i==null?(i=t+e*H,o=t-h/2):(i=re(u,i),o=re(u,o),(e>0?i<o:i>o)&&(i+=e*H));for(var l,c=i;e>0?c>o:c<o;c-=h)l=St([u,-f*E(c),-f*w(c)]),n.point(l[0],l[1])}}function re(n,t){t=pn(t),t[0]-=n,Mt(t);var r=ye(-t[1]);return((-t[2]<0?-r:r)+H-I)%H}function $e(){var n=[],t;return{point:function(r,e,i){t.push([r,e,i])},lineStart:function(){n.push(t=[])},lineEnd:D,rejoin:function(){n.length>1&&n.push(n.pop().concat(n.shift()))},result:function(){var r=n;return n=[],t=null,r}}}function Gn(n,t){return F(n[0]-t[0])<I&&F(n[1]-t[1])<I}function Xn(n,t,r,e){this.x=n,this.z=t,this.o=r,this.e=e,this.v=!1,this.n=this.p=null}function Ne(n,t,r,e,i){var o=[],u=[],f,h;if(n.forEach(function(d){if(!((S=d.length-1)<=0)){var S,v=d[0],A=d[S],m;if(Gn(v,A)){if(!v[2]&&!A[2]){for(i.lineStart(),f=0;f<S;++f)i.point((v=d[f])[0],v[1]);i.lineEnd();return}A[0]+=2*I}o.push(m=new Xn(v,d,null,!0)),u.push(m.o=new Xn(v,null,m,!1)),o.push(m=new Xn(A,d,null,!1)),u.push(m.o=new Xn(A,null,m,!0))}}),!!o.length){for(u.sort(t),ie(o),ie(u),f=0,h=u.length;f<h;++f)u[f].e=r=!r;for(var l=o[0],c,a;;){for(var s=l,p=!0;s.v;)if((s=s.n)===l)return;c=s.z,i.lineStart();do{if(s.v=s.o.v=!0,s.e){if(p)for(f=0,h=c.length;f<h;++f)i.point((a=c[f])[0],a[1]);else e(s.x,s.n.x,1,i);s=s.n}else{if(p)for(c=s.p.z,f=c.length-1;f>=0;--f)i.point((a=c[f])[0],a[1]);else e(s.x,s.p.x,-1,i);s=s.p}s=s.o,c=s.z,p=!p}while(!s.v);i.lineEnd()}}}function ie(n){if(t=n.length){for(var t,r=0,e=n[0],i;++r<t;)e.n=i=n[r],i.p=e,e=i;e.n=i=n[0],i.p=e}}function ht(n){return F(n[0])<=q?n[0]:cr(n[0])*((F(n[0])+q)%H-q)}function Er(n,t){var r=ht(t),e=t[1],i=w(e),o=[w(r),-E(r),0],u=0,f=0,h=new G;i===1?e=k+I:i===-1&&(e=-k-I);for(var l=0,c=n.length;l<c;++l)if(s=(a=n[l]).length)for(var a,s,p=a[s-1],d=ht(p),S=p[1]/2+jn,v=w(S),A=E(S),m=0;m<s;++m,d=y,v=x,A=C,p=M){var M=a[m],y=ht(M),R=M[1]/2+jn,x=w(R),C=E(R),z=y-d,L=z>=0?1:-1,O=L*z,P=O>q,V=v*x;if(h.add(b(V*L*w(O),A*C+V*E(O))),u+=P?z+L*H:z,P^d>=r^y>=r){var X=Wn(pn(p),pn(M));Mt(X);var T=Wn(o,X);Mt(T);var g=(P^z>=0?-1:1)*K(T[2]);(e>g||e===g&&(X[0]||X[1]))&&(f+=P^z>=0?1:-1)}}return(u<-I||u<I&&h<-Zn)^f&1}function qe(n,t,r,e){return function(i){var o=t(i),u=$e(),f=t(u),h=!1,l,c,a,s={point:p,lineStart:S,lineEnd:v,polygonStart:function(){s.point=A,s.lineStart=m,s.lineEnd=M,c=[],l=[]},polygonEnd:function(){s.point=p,s.lineStart=S,s.lineEnd=v,c=at(c);var y=Er(l,e);c.length?(h||(i.polygonStart(),h=!0),Ne(c,Sr,y,r,i)):y&&(h||(i.polygonStart(),h=!0),i.lineStart(),r(null,null,1,i),i.lineEnd()),h&&(i.polygonEnd(),h=!1),c=l=null},sphere:function(){i.polygonStart(),i.lineStart(),r(null,null,1,i),i.lineEnd(),i.polygonEnd()}};function p(y,R){n(y,R)&&i.point(y,R)}function d(y,R){o.point(y,R)}function S(){s.point=d,o.lineStart()}function v(){s.point=p,o.lineEnd()}function A(y,R){a.push([y,R]),f.point(y,R)}function m(){f.lineStart(),a=[]}function M(){A(a[0][0],a[0][1]),f.lineEnd();var y=f.clean(),R=u.result(),x,C=R.length,z,L,O;if(a.pop(),l.push(a),a=null,!!C){if(y&1){if(L=R[0],(z=L.length-1)>0){for(h||(i.polygonStart(),h=!0),i.lineStart(),x=0;x<z;++x)i.point((O=L[x])[0],O[1]);i.lineEnd()}return}C>1&&y&2&&R.push(R.pop().concat(R.shift())),c.push(R.filter(mr))}}return s}}function mr(n){return n.length>1}function Sr(n,t){return((n=n.x)[0]<0?n[1]-k-I:k-n[1])-((t=t.x)[0]<0?t[1]-k-I:k-t[1])}var oe=qe(function(){return!0},Mr,Pr,[-q,-k]);function Mr(n){var t=NaN,r=NaN,e=NaN,i;return{lineStart:function(){n.lineStart(),i=1},point:function(o,u){var f=o>0?q:-q,h=F(o-t);F(h-q)<I?(n.point(t,r=(r+u)/2>0?k:-k),n.point(e,r),n.lineEnd(),n.lineStart(),n.point(f,r),n.point(o,r),i=0):e!==f&&h>=q&&(F(t-e)<I&&(t-=e*I),F(o-f)<I&&(o-=f*I),r=Rr(t,r,o,u),n.point(e,r),n.lineEnd(),n.lineStart(),n.point(f,r),i=0),n.point(t=o,r=u),e=f},lineEnd:function(){n.lineEnd(),t=r=NaN},clean:function(){return 2-i}}}function Rr(n,t,r,e){var i,o,u=w(n-r);return F(u)>I?Ln((w(t)*(o=E(e))*w(r)-w(e)*(i=E(t))*w(n))/(i*o*u)):(t+e)/2}function Pr(n,t,r,e){var i;if(n==null)i=r*k,e.point(-q,i),e.point(0,i),e.point(q,i),e.point(q,0),e.point(q,-i),e.point(0,-i),e.point(-q,-i),e.point(-q,0),e.point(-q,i);else if(F(n[0]-t[0])>I){var o=n[0]<t[0]?q:-q;i=r*o/2,e.point(-o,i),e.point(0,i),e.point(o,i)}else e.point(t[0],t[1])}function xr(n){var t=E(n),r=2*N,e=t>0,i=F(t)>I;function o(c,a,s,p){yr(p,n,r,s,c,a)}function u(c,a){return E(c)*E(a)>t}function f(c){var a,s,p,d,S;return{lineStart:function(){d=p=!1,S=1},point:function(v,A){var m=[v,A],M,y=u(v,A),R=e?y?0:l(v,A):y?l(v+(v<0?q:-q),A):0;if(!a&&(d=p=y)&&c.lineStart(),y!==p&&(M=h(a,m),(!M||Gn(a,M)||Gn(m,M))&&(m[2]=1)),y!==p)S=0,y?(c.lineStart(),M=h(m,a),c.point(M[0],M[1])):(M=h(a,m),c.point(M[0],M[1],2),c.lineEnd()),a=M;else if(i&&a&&e^y){var x;!(R&s)&&(x=h(m,a,!0))&&(S=0,e?(c.lineStart(),c.point(x[0][0],x[0][1]),c.point(x[1][0],x[1][1]),c.lineEnd()):(c.point(x[1][0],x[1][1]),c.lineEnd(),c.lineStart(),c.point(x[0][0],x[0][1],3)))}y&&(!a||!Gn(a,m))&&c.point(m[0],m[1]),a=m,p=y,s=R},lineEnd:function(){p&&c.lineEnd(),a=null},clean:function(){return S|(d&&p)<<1}}}function h(c,a,s){var p=pn(c),d=pn(a),S=[1,0,0],v=Wn(p,d),A=On(v,v),m=v[0],M=A-m*m;if(!M)return!s&&c;var y=t*A/M,R=-t*m/M,x=Wn(S,v),C=Dn(S,y),z=Dn(v,R);st(C,z);var L=x,O=On(C,L),P=On(L,L),V=O*O-P*(On(C,C)-1);if(!(V<0)){var X=J(V),T=Dn(L,(-O-X)/P);if(st(T,C),T=St(T),!s)return T;var g=c[0],$=a[0],Y=c[1],W=a[1],Q;$<g&&(Q=g,g=$,$=Q);var wn=$-g,rn=F(wn-q)<I,cn=rn||wn<I;if(!rn&&W<Y&&(Q=Y,Y=W,W=Q),cn?rn?Y+W>0^T[1]<(F(T[0]-g)<I?Y:W):Y<=T[1]&&T[1]<=W:wn>q^(g<=T[0]&&T[0]<=$)){var on=Dn(L,(-O+X)/P);return st(on,C),[T,St(on)]}}}function l(c,a){var s=e?n:q-n,p=0;return c<-s?p|=1:c>s&&(p|=2),a<-s?p|=4:a>s&&(p|=8),p}return qe(u,f,o,e?[0,-n]:[-q,n-q])}function Ar(n,t,r,e,i,o){var u=n[0],f=n[1],h=t[0],l=t[1],c=0,a=1,s=h-u,p=l-f,d;if(d=r-u,!(!s&&d>0)){if(d/=s,s<0){if(d<c)return;d<a&&(a=d)}else if(s>0){if(d>a)return;d>c&&(c=d)}if(d=i-u,!(!s&&d<0)){if(d/=s,s<0){if(d>a)return;d>c&&(c=d)}else if(s>0){if(d<c)return;d<a&&(a=d)}if(d=e-f,!(!p&&d>0)){if(d/=p,p<0){if(d<c)return;d<a&&(a=d)}else if(p>0){if(d>a)return;d>c&&(c=d)}if(d=o-f,!(!p&&d<0)){if(d/=p,p<0){if(d>a)return;d>c&&(c=d)}else if(p>0){if(d<c)return;d<a&&(a=d)}return c>0&&(n[0]=u+c*s,n[1]=f+c*p),a<1&&(t[0]=u+a*s,t[1]=f+a*p),!0}}}}}var En=1e9,Yn=-En;function $r(n,t,r,e){function i(l,c){return n<=l&&l<=r&&t<=c&&c<=e}function o(l,c,a,s){var p=0,d=0;if(l==null||(p=u(l,a))!==(d=u(c,a))||h(l,c)<0^a>0)do s.point(p===0||p===3?n:r,p>1?e:t);while((p=(p+a+4)%4)!==d);else s.point(c[0],c[1])}function u(l,c){return F(l[0]-n)<I?c>0?0:3:F(l[0]-r)<I?c>0?2:1:F(l[1]-t)<I?c>0?1:0:c>0?3:2}function f(l,c){return h(l.x,c.x)}function h(l,c){var a=u(l,1),s=u(c,1);return a!==s?a-s:a===0?c[1]-l[1]:a===1?l[0]-c[0]:a===2?l[1]-c[1]:c[0]-l[0]}return function(l){var c=l,a=$e(),s,p,d,S,v,A,m,M,y,R,x,C={point:z,lineStart:V,lineEnd:X,polygonStart:O,polygonEnd:P};function z(g,$){i(g,$)&&c.point(g,$)}function L(){for(var g=0,$=0,Y=p.length;$<Y;++$)for(var W=p[$],Q=1,wn=W.length,rn=W[0],cn,on,Tn=rn[0],an=rn[1];Q<wn;++Q)cn=Tn,on=an,rn=W[Q],Tn=rn[0],an=rn[1],on<=e?an>e&&(Tn-cn)*(e-on)>(an-on)*(n-cn)&&++g:an<=e&&(Tn-cn)*(e-on)<(an-on)*(n-cn)&&--g;return g}function O(){c=a,s=[],p=[],x=!0}function P(){var g=L(),$=x&&g,Y=(s=at(s)).length;($||Y)&&(l.polygonStart(),$&&(l.lineStart(),o(null,null,1,l),l.lineEnd()),Y&&Ne(s,f,g,o,l),l.polygonEnd()),c=l,s=p=d=null}function V(){C.point=T,p&&p.push(d=[]),R=!0,y=!1,m=M=NaN}function X(){s&&(T(S,v),A&&y&&a.rejoin(),s.push(a.result())),C.point=z,y&&c.lineEnd()}function T(g,$){var Y=i(g,$);if(p&&d.push([g,$]),R)S=g,v=$,A=Y,R=!1,Y&&(c.lineStart(),c.point(g,$));else if(Y&&y)c.point(g,$);else{var W=[m=Math.max(Yn,Math.min(En,m)),M=Math.max(Yn,Math.min(En,M))],Q=[g=Math.max(Yn,Math.min(En,g)),$=Math.max(Yn,Math.min(En,$))];Ar(W,Q,n,t,r,e)?(y||(c.lineStart(),c.point(W[0],W[1])),c.point(Q[0],Q[1]),Y||c.lineEnd(),x=!1):Y&&(c.lineStart(),c.point(g,$),x=!1)}m=g,M=$,y=Y}return C}}var Nt,qt,kn,Bn,dn={sphere:D,point:D,lineStart:Nr,lineEnd:D,polygonStart:D,polygonEnd:D};function Nr(){dn.point=zr,dn.lineEnd=qr}function qr(){dn.point=dn.lineEnd=D}function zr(n,t){n*=N,t*=N,qt=n,kn=w(t),Bn=E(t),dn.point=Lr}function Lr(n,t){n*=N,t*=N;var r=w(t),e=E(t),i=F(n-qt),o=E(i),u=w(i),f=e*u,h=Bn*r-kn*e*o,l=kn*r+Bn*e*o;Nt.add(b(J(f*f+h*h),l)),qt=n,kn=r,Bn=e}function Ir(n){return Nt=new G,un(n,dn),+Nt}var zt=[null,null],Cr={type:"LineString",coordinates:zt};function ze(n,t){return zt[0]=n,zt[1]=t,Ir(Cr)}function Le(n,t){var r=n[0]*N,e=n[1]*N,i=t[0]*N,o=t[1]*N,u=E(e),f=w(e),h=E(o),l=w(o),c=u*E(r),a=u*w(r),s=h*E(i),p=h*w(i),d=2*K(J(Ht(o-e)+u*h*Ht(i-r))),S=w(d),v=d?function(A){var m=w(A*=d)/S,M=w(d-A)/S,y=M*c+m*s,R=M*a+m*p,x=M*f+m*l;return[b(R,y)*B,b(x,J(y*y+R*R))*B]}:function(){return[r*B,e*B]};return v.distance=d,v}var Lt=n=>n,gt=new G,It=new G,Ie,Ce,Ct,Tt,fn={point:D,lineStart:D,lineEnd:D,polygonStart:function(){fn.lineStart=Tr,fn.lineEnd=Or},polygonEnd:function(){fn.lineStart=fn.lineEnd=fn.point=D,gt.add(F(It)),It=new G},result:function(){var n=gt/2;return gt=new G,n}};function Tr(){fn.point=Fr}function Fr(n,t){fn.point=Te,Ie=Ct=n,Ce=Tt=t}function Te(n,t){It.add(Tt*n-Ct*t),Ct=n,Tt=t}function Or(){Te(Ie,Ce)}var vn=1/0,tt=vn,qn=-vn,et=qn,rt={point:Dr,lineStart:D,lineEnd:D,polygonStart:D,polygonEnd:D,result:function(){var n=[[vn,tt],[qn,et]];return qn=et=-(tt=vn=1/0),n}};function Dr(n,t){n<vn&&(vn=n),n>qn&&(qn=n),t<tt&&(tt=t),t>et&&(et=t)}var Ft=0,Ot=0,mn=0,it=0,ot=0,gn=0,Dt=0,Xt=0,Sn=0,Fe,Oe,tn,en,_={point:ln,lineStart:ue,lineEnd:fe,polygonStart:function(){_.lineStart=Gr,_.lineEnd=kr},polygonEnd:function(){_.point=ln,_.lineStart=ue,_.lineEnd=fe},result:function(){var n=Sn?[Dt/Sn,Xt/Sn]:gn?[it/gn,ot/gn]:mn?[Ft/mn,Ot/mn]:[NaN,NaN];return Ft=Ot=mn=it=ot=gn=Dt=Xt=Sn=0,n}};function ln(n,t){Ft+=n,Ot+=t,++mn}function ue(){_.point=Xr}function Xr(n,t){_.point=Yr,ln(tn=n,en=t)}function Yr(n,t){var r=n-tn,e=t-en,i=J(r*r+e*e);it+=i*(tn+n)/2,ot+=i*(en+t)/2,gn+=i,ln(tn=n,en=t)}function fe(){_.point=ln}function Gr(){_.point=Br}function kr(){De(Fe,Oe)}function Br(n,t){_.point=De,ln(Fe=tn=n,Oe=en=t)}function De(n,t){var r=n-tn,e=t-en,i=J(r*r+e*e);it+=i*(tn+n)/2,ot+=i*(en+t)/2,gn+=i,i=en*n-tn*t,Dt+=i*(tn+n),Xt+=i*(en+t),Sn+=i*3,ln(tn=n,en=t)}function Xe(n){this._context=n}Xe.prototype={_radius:4.5,pointRadius:function(n){return this._radius=n,this},polygonStart:function(){this._line=0},polygonEnd:function(){this._line=NaN},lineStart:function(){this._point=0},lineEnd:function(){this._line===0&&this._context.closePath(),this._point=NaN},point:function(n,t){switch(this._point){case 0:{this._context.moveTo(n,t),this._point=1;break}case 1:{this._context.lineTo(n,t);break}default:{this._context.moveTo(n+this._radius,t),this._context.arc(n,t,this._radius,0,H);break}}},result:D};var Yt=new G,pt,Ye,Ge,Mn,Rn,zn={point:D,lineStart:function(){zn.point=Zr},lineEnd:function(){pt&&ke(Ye,Ge),zn.point=D},polygonStart:function(){pt=!0},polygonEnd:function(){pt=null},result:function(){var n=+Yt;return Yt=new G,n}};function Zr(n,t){zn.point=ke,Ye=Mn=n,Ge=Rn=t}function ke(n,t){Mn-=n,Rn-=t,Yt.add(J(Mn*Mn+Rn*Rn)),Mn=n,Rn=t}var ce,ut,le,ae,ft=class{constructor(t){this._append=t==null?Be:jr(t),this._radius=4.5,this._=""}pointRadius(t){return this._radius=+t,this}polygonStart(){this._line=0}polygonEnd(){this._line=NaN}lineStart(){this._point=0}lineEnd(){this._line===0&&(this._+="Z"),this._point=NaN}point(t,r){switch(this._point){case 0:{this._append`M${t},${r}`,this._point=1;break}case 1:{this._append`L${t},${r}`;break}default:{if(this._append`M${t},${r}`,this._radius!==le||this._append!==ut){let e=this._radius,i=this._;this._="",this._append`m0,${e}a${e},${e} 0 1,1 0,${-2*e}a${e},${e} 0 1,1 0,${2*e}z`,le=e,ut=this._append,ae=this._,this._=i}this._+=ae;break}}}result(){let t=this._;return this._="",t.length?t:null}};function Be(n){let t=1;this._+=n[0];for(let r=n.length;t<r;++t)this._+=arguments[t]+n[t]}function jr(n){let t=Math.floor(n);if(!(t>=0))throw new RangeError(`invalid digits: ${n}`);if(t>15)return Be;if(t!==ce){let r=10**t;ce=t,ut=function(i){let o=1;this._+=i[0];for(let u=i.length;o<u;++o)this._+=Math.round(arguments[o]*r)/r+i[o]}}return ut}function Ze(n,t){let r=3,e=4.5,i,o;function u(f){return f&&(typeof e=="function"&&o.pointRadius(+e.apply(this,arguments)),un(f,i(o))),o.result()}return u.area=function(f){return un(f,i(fn)),fn.result()},u.measure=function(f){return un(f,i(zn)),zn.result()},u.bounds=function(f){return un(f,i(rt)),rt.result()},u.centroid=function(f){return un(f,i(_)),_.result()},u.projection=function(f){return arguments.length?(i=f==null?(n=null,Lt):(n=f).stream,u):n},u.context=function(f){return arguments.length?(o=f==null?(t=null,new ft(r)):new Xe(t=f),typeof e!="function"&&o.pointRadius(e),u):t},u.pointRadius=function(f){return arguments.length?(e=typeof f=="function"?f:(o.pointRadius(+f),+f),u):e},u.digits=function(f){if(!arguments.length)return r;if(f==null)r=null;else{let h=Math.floor(f);if(!(h>=0))throw new RangeError(`invalid digits: ${f}`);r=h}return t===null&&(o=new ft(r)),u},u.projection(n).digits(r).context(t)}function Bt(n){return function(t){var r=new Gt;for(var e in n)r[e]=n[e];return r.stream=t,r}}function Gt(){}Gt.prototype={constructor:Gt,point:function(n,t){this.stream.point(n,t)},sphere:function(){this.stream.sphere()},lineStart:function(){this.stream.lineStart()},lineEnd:function(){this.stream.lineEnd()},polygonStart:function(){this.stream.polygonStart()},polygonEnd:function(){this.stream.polygonEnd()}};function Zt(n,t,r){var e=n.clipExtent&&n.clipExtent();return n.scale(150).translate([0,0]),e!=null&&n.clipExtent(null),un(r,n.stream(rt)),t(rt.result()),e!=null&&n.clipExtent(e),n}function je(n,t,r){return Zt(n,function(e){var i=t[1][0]-t[0][0],o=t[1][1]-t[0][1],u=Math.min(i/(e[1][0]-e[0][0]),o/(e[1][1]-e[0][1])),f=+t[0][0]+(i-u*(e[1][0]+e[0][0]))/2,h=+t[0][1]+(o-u*(e[1][1]+e[0][1]))/2;n.scale(150*u).translate([f,h])},r)}function Ur(n,t,r){return je(n,[[0,0],t],r)}function Vr(n,t,r){return Zt(n,function(e){var i=+t,o=i/(e[1][0]-e[0][0]),u=(i-o*(e[1][0]+e[0][0]))/2,f=-o*e[0][1];n.scale(150*o).translate([u,f])},r)}function Wr(n,t,r){return Zt(n,function(e){var i=+t,o=i/(e[1][1]-e[0][1]),u=-o*e[0][0],f=(i-o*(e[1][1]+e[0][1]))/2;n.scale(150*o).translate([u,f])},r)}var se=16,Hr=E(30*N);function he(n,t){return+t?Kr(n,t):Jr(n)}function Jr(n){return Bt({point:function(t,r){t=n(t,r),this.stream.point(t[0],t[1])}})}function Kr(n,t){function r(e,i,o,u,f,h,l,c,a,s,p,d,S,v){var A=l-e,m=c-i,M=A*A+m*m;if(M>4*t&&S--){var y=u+s,R=f+p,x=h+d,C=J(y*y+R*R+x*x),z=K(x/=C),L=F(F(x)-1)<I||F(o-a)<I?(o+a)/2:b(R,y),O=n(L,z),P=O[0],V=O[1],X=P-e,T=V-i,g=m*X-A*T;(g*g/M>t||F((A*X+m*T)/M-.5)>.3||u*s+f*p+h*d<Hr)&&(r(e,i,o,u,f,h,P,V,L,y/=C,R/=C,x,S,v),v.point(P,V),r(P,V,L,y,R,x,l,c,a,s,p,d,S,v))}}return function(e){var i,o,u,f,h,l,c,a,s,p,d,S,v={point:A,lineStart:m,lineEnd:y,polygonStart:function(){e.polygonStart(),v.lineStart=R},polygonEnd:function(){e.polygonEnd(),v.lineStart=m}};function A(z,L){z=n(z,L),e.point(z[0],z[1])}function m(){a=NaN,v.point=M,e.lineStart()}function M(z,L){var O=pn([z,L]),P=n(z,L);r(a,s,c,p,d,S,a=P[0],s=P[1],c=z,p=O[0],d=O[1],S=O[2],se,e),e.point(a,s)}function y(){v.point=A,e.lineEnd()}function R(){m(),v.point=x,v.lineEnd=C}function x(z,L){M(i=z,L),o=a,u=s,f=p,h=d,l=S,v.point=M}function C(){r(a,s,c,p,d,S,o,u,i,f,h,l,se,e),v.lineEnd=y,y()}return v}}var Qr=Bt({point:function(n,t){this.stream.point(n*N,t*N)}});function _r(n){return Bt({point:function(t,r){var e=n(t,r);return this.stream.point(e[0],e[1])}})}function br(n,t,r,e,i){function o(u,f){return u*=e,f*=i,[t+n*u,r-n*f]}return o.invert=function(u,f){return[(u-t)/n*e,(r-f)/n*i]},o}function ge(n,t,r,e,i,o){if(!o)return br(n,t,r,e,i);var u=E(o),f=w(o),h=u*n,l=f*n,c=u/n,a=f/n,s=(f*r-u*t)/n,p=(f*t+u*r)/n;function d(S,v){return S*=e,v*=i,[h*S-l*v+t,r-l*S-h*v]}return d.invert=function(S,v){return[e*(c*S-a*v+s),i*(p-a*S-c*v)]},d}function ni(n){return ti(function(){return n})()}function ti(n){var t,r=150,e=480,i=250,o=0,u=0,f=0,h=0,l=0,c,a=0,s=1,p=1,d=null,S=oe,v=null,A,m,M,y=Lt,R=.5,x,C,z,L,O;function P(g){return z(g[0]*N,g[1]*N)}function V(g){return g=z.invert(g[0],g[1]),g&&[g[0]*B,g[1]*B]}P.stream=function(g){return L&&O===g?L:L=Qr(_r(c)(S(x(y(O=g)))))},P.preclip=function(g){return arguments.length?(S=g,d=void 0,T()):S},P.postclip=function(g){return arguments.length?(y=g,v=A=m=M=null,T()):y},P.clipAngle=function(g){return arguments.length?(S=+g?xr(d=g*N):(d=null,oe),T()):d*B},P.clipExtent=function(g){return arguments.length?(y=g==null?(v=A=m=M=null,Lt):$r(v=+g[0][0],A=+g[0][1],m=+g[1][0],M=+g[1][1]),T()):v==null?null:[[v,A],[m,M]]},P.scale=function(g){return arguments.length?(r=+g,X()):r},P.translate=function(g){return arguments.length?(e=+g[0],i=+g[1],X()):[e,i]},P.center=function(g){return arguments.length?(o=g[0]%360*N,u=g[1]%360*N,X()):[o*B,u*B]},P.rotate=function(g){return arguments.length?(f=g[0]%360*N,h=g[1]%360*N,l=g.length>2?g[2]%360*N:0,X()):[f*B,h*B,l*B]},P.angle=function(g){return arguments.length?(a=g%360*N,X()):a*B},P.reflectX=function(g){return arguments.length?(s=g?-1:1,X()):s<0},P.reflectY=function(g){return arguments.length?(p=g?-1:1,X()):p<0},P.precision=function(g){return arguments.length?(x=he(C,R=g*g),T()):J(R)},P.fitExtent=function(g,$){return je(P,g,$)},P.fitSize=function(g,$){return Ur(P,g,$)},P.fitWidth=function(g,$){return Vr(P,g,$)},P.fitHeight=function(g,$){return Wr(P,g,$)};function X(){var g=ge(r,0,0,s,p,a).apply(null,t(o,u)),$=ge(r,e-g[0],i-g[1],s,p,a);return c=wr(f,h,l),C=At(t,$),z=At(c,C),x=he(C,R),T()}function T(){return L=O=null,P}return function(){return t=n.apply(this,arguments),P.invert=t.invert&&V,X()}}function Ue(n){return function(t,r){var e=E(t),i=E(r),o=n(e*i);return o===1/0?[2,0]:[o*i*w(t),o*w(r)]}}function Cn(n){return function(t,r){var e=J(t*t+r*r),i=n(e),o=w(i),u=E(i);return[b(t*o,e*u),K(e&&r*o/e)]}}var ei=Ue(function(n){return J(2/(1+n))});ei.invert=Cn(function(n){return 2*K(n/2)});var ri=Ue(function(n){return(n=ye(n))&&n/w(n)});ri.invert=Cn(function(n){return n});function ii(n,t){return[n,ve(we((k+t)/2))]}ii.invert=function(n,t){return[n,2*Ln(de(t))-k]};function pe(n,t){return[n,t]}pe.invert=pe;var Pn=1.340264,xn=-.081106,An=893e-6,$n=.003796,ct=J(3)/2,oi=12;function ui(n,t){var r=K(ct*w(t)),e=r*r,i=e*e*e;return[n*E(r)/(ct*(Pn+3*xn*e+i*(7*An+9*$n*e))),r*(Pn+xn*e+i*(An+$n*e))]}ui.invert=function(n,t){for(var r=t,e=r*r,i=e*e*e,o=0,u,f,h;o<oi&&(f=r*(Pn+xn*e+i*(An+$n*e))-t,h=Pn+3*xn*e+i*(7*An+9*$n*e),r-=u=f/h,e=r*r,i=e*e*e,!(F(u)<Zn));++o);return[ct*n*(Pn+3*xn*e+i*(7*An+9*$n*e))/E(r),K(w(r)/ct)]};function fi(n,t){var r=E(t),e=E(n)*r;return[r*w(n)/e,w(t)/e]}fi.invert=Cn(Ln);function ci(n,t){var r=t*t,e=r*r;return[n*(.8707-.131979*r+e*(-.013791+e*(.003971*r-.001529*e))),t*(1.007226+r*(.015085+e*(-.044475+.028874*r-.005916*e)))]}ci.invert=function(n,t){var r=t,e=25,i;do{var o=r*r,u=o*o;r-=i=(r*(1.007226+o*(.015085+u*(-.044475+.028874*o-.005916*u)))-t)/(1.007226+o*(.015085*3+u*(-.044475*7+.028874*9*o-.005916*11*u)))}while(F(i)>I&&--e>0);return[n/(.8707+(o=r*r)*(-.131979+o*(-.013791+o*o*o*(.003971-.001529*o)))),r]};function Ve(n,t){return[E(t)*w(n),w(t)]}Ve.invert=Cn(K);function We(){return ni(Ve).scale(249.5).clipAngle(90+I)}function li(n,t){var r=E(t),e=1+E(n)*r;return[r*w(n)/e,w(t)/e]}li.invert=Cn(function(n){return 2*Ln(n)});function ai(n,t){return[ve(we((k+t)/2)),-n]}ai.invert=function(n,t){return[-t,2*Ln(de(n))-k]};return be(si);})();
+
+const yo = document.currentScript;
+const carpeta = yo && yo.src ? yo.src.slice(0, yo.src.lastIndexOf('/') + 1) : '';
+const ESFERA = { type: 'Sphere' };
+function enlazarCSS(href) {
+  const l = document.createElement('link');
+  l.rel = 'stylesheet'; l.href = href;
+  (document.head || document.documentElement).appendChild(l);
+  return l;
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
+const suave = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const salida = t => 1 - Math.pow(1 - t, 3);
+const acercar = (v, o, k) => v < o ? Math.min(o, v + k) : Math.max(o, v - k);
+function fetchConTiempo(url, ms, opts) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, Object.assign({ signal: ctrl.signal }, opts || {})).finally(() => clearTimeout(t));
+}
+
+/* ---------- Lectura flexible del JSON: da igual mayúsculas, tildes, guiones o espacios en las llaves ---------- */
+const clave = k => String(k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function campo(o, ...nombres) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return undefined;
+  const buscadas = nombres.map(clave);
+  for (const n of buscadas) for (const k of Object.keys(o)) if (k.charAt(0) !== '_' && clave(k) === n) return o[k];
+  return undefined;
+}
+// Una lista, un objeto con llaves (texto-1, texto-2…) o un valor suelto, como lista y en su orden
+const lista = v => v == null || v === '' ? [] : Array.isArray(v) ? v : typeof v === 'object' ? Object.keys(v).filter(k => k.charAt(0) !== '_').map(k => v[k]) : [v];
+const normNombre = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[().,'’"«»]/g, ' ')
+  .replace(/[-_/]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '');
+
+/* HTML que se admite en los textos del JSON: negrita, cursiva, llamadas a notas y enlaces. Lo demás se queda en texto */
+const PERMITIDAS = { STRONG: 1, B: 1, EM: 1, I: 1, SUP: 1, SUB: 1, BR: 1, A: 1 };
+function limpiarHtml(html) {
+  const t = document.createElement('template');
+  t.innerHTML = String(html == null ? '' : html);
+  const repasar = nodo => {
+    [...nodo.childNodes].forEach(n => {
+      if (n.nodeType === 1) {
+        if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT)$/.test(n.tagName)) { n.remove(); return; }
+        repasar(n);
+        if (!PERMITIDAS[n.tagName]) { n.replaceWith(...n.childNodes); return; }
+        const href = n.tagName === 'A' ? n.getAttribute('href') : null;
+        [...n.attributes].forEach(a => n.removeAttribute(a.name));
+        if (href && /^https?:\/\//i.test(href)) { n.setAttribute('href', href); n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener'); }
+      } else if (n.nodeType !== 3) n.remove();
+    });
+  };
+  repasar(t.content);
+  const d = document.createElement('div');
+  d.appendChild(t.content);
+  return d.innerHTML.trim();
+}
+const textoPlano = html => { const d = document.createElement('div'); d.innerHTML = limpiarHtml(html); return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+/* ---------- Sin viudas: las últimas palabras van unidas (espacio de no separación) hasta sumar FINAL_MIN caracteres ---------- */
+function atarTexto(t) {
+  t = String(t).replace(/[ \t\r\n]+$/, '');
+  let corte = t.length;
+  for (let k = 0; k < 2; k++) {
+    const j = t.lastIndexOf(' ', corte - 1);
+    if (j <= 0) break;
+    t = t.slice(0, j) + '\u00a0' + t.slice(j + 1);
+    if (t.length - j > FINAL_MIN) break;
+    corte = j;
+  }
+  return t;
+}
+function atarFinal(el) {
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let ult = null;
+  while (tw.nextNode()) {
+    const n = tw.currentNode;
+    n.nodeValue = n.nodeValue.replace(/[ \t\r\n]+/g, ' ');
+    if (n.nodeValue.trim()) ult = n;
+  }
+  if (ult) ult.nodeValue = atarTexto(ult.nodeValue) + (/\s$/.test(ult.nodeValue) ? ' ' : '');
+}
+/* Sin líneas ladronas: se unen las últimas palabras hasta que la última línea mide al menos una fracción del ancho */
+function atarHtml(html, n) {
+  const partes = html.replace(/\s+$/, '').split(/(<[^>]+>)/);
+  for (let i = partes.length - 1; i >= 0 && n > 0; i--) {
+    if (partes[i].charAt(0) === '<') continue;
+    let t = partes[i];
+    for (let j = t.length - 1; j >= 0 && n > 0; j--) if (t.charAt(j) === ' ') { t = t.slice(0, j) + '\u00a0' + t.slice(j + 1); n--; }
+    partes[i] = t;
+  }
+  return partes.join('');
+}
+function lineasDe(el) {
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const filas = [];
+  [...r.getClientRects()].filter(q => q.width > 0).forEach(q => {
+    const f = filas.find(f => Math.abs(f.top - q.top) < q.height / 2);
+    if (f) { f.izq = Math.min(f.izq, q.left); f.der = Math.max(f.der, q.right); }
+    else filas.push({ top: q.top, izq: q.left, der: q.right });
+  });
+  return filas.sort((a, b) => a.top - b.top);
+}
+function sinLadrona(el, fraccion) {
+  if (el._orig === undefined) el._orig = el.innerHTML.replace(/\s+/g, ' ').trim();
+  const ancho = el.clientWidth;
+  if (!ancho) return;
+  let html = atarHtml(el._orig, 1);
+  el.innerHTML = html;
+  for (let n = 2; n <= 6; n++) {
+    const f = lineasDe(el);
+    if (f.length < 2) return;
+    const ult = f[f.length - 1];
+    if (ult.der - ult.izq >= ancho * fraccion) return;
+    const prueba = atarHtml(el._orig, n);
+    el.innerHTML = prueba;
+    if (lineasDe(el).some(l => l.der - l.izq > ancho + 1)) { el.innerHTML = html; return; }
+    html = prueba;
+  }
+}
+// Líneas equilibradas en un bloque (el titular): entre los anchos que no le añaden líneas, el que deja las líneas más parecidas
+function equilibrarBloque(el) {
+  el.style.maxWidth = '';
+  const w0 = el.clientWidth;
+  if (!w0) return;
+  const n0 = lineasDe(el).length;
+  if (n0 < 2) return;
+  let mejor = null;
+  for (let f = 1; f >= 0.5; f -= 0.025) {
+    const w = Math.round(w0 * f);
+    el.style.maxWidth = w + 'px';
+    const l = lineasDe(el);
+    if (l.length > n0 || el.scrollWidth > el.clientWidth + 1) break;
+    const anchos = l.map(x => x.der - x.izq), nota = Math.min(...anchos) / Math.max(...anchos);
+    if (!mejor || nota > mejor.nota + 0.01) mejor = { nota, w };
+  }
+  el.style.maxWidth = mejor ? mejor.w + 'px' : '';
+}
+/* Cada palabra en su <span> (para el hover). Los espacios de no separación se quedan dentro de la palabra */
+function envolverPalabras(el) {
+  const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodos = [];
+  while (tw.nextNode()) nodos.push(tw.currentNode);
+  nodos.forEach(t => {
+    if (t.parentNode.closest('sup, .gp-palabra')) return;
+    const partes = t.nodeValue.split(/([ \t\r\n]+)/);
+    const frag = document.createDocumentFragment();
+    partes.forEach(p => {
+      if (!p) return;
+      if (/^[ \t\r\n]+$/.test(p)) { frag.append(' '); return; }
+      const s = document.createElement('span');
+      s.className = 'gp-palabra'; s.textContent = p;
+      frag.append(s);
+    });
+    t.replaceWith(frag);
+  });
+}
+
+/* ---------- Geometría: anillos, áreas y simplificación (las mismas cuentas que el editor de mapas) ---------- */
+function partesDe(g) {
+  if (!g) return [];
+  if (g.type === 'Polygon') return [g.coordinates];
+  if (g.type === 'MultiPolygon') return g.coordinates;
+  if (g.type === 'GeometryCollection') return [].concat(...(g.geometries || []).map(partesDe));
+  return [];
+}
+function bbAnillo(r) {
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  r.forEach(c => { b.x0 = Math.min(b.x0, c[0]); b.x1 = Math.max(b.x1, c[0]); b.y0 = Math.min(b.y0, c[1]); b.y1 = Math.max(b.y1, c[1]); });
+  return b;
+}
+function unirBB(lista) {
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  lista.forEach(q => { b.x0 = Math.min(b.x0, q.x0); b.y0 = Math.min(b.y0, q.y0); b.x1 = Math.max(b.x1, q.x1); b.y1 = Math.max(b.y1, q.y1); });
+  return b;
+}
+function areaAnillo(r) {
+  let a = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]);
+  return Math.abs(a / 2);
+}
+function areaFirmada(r) {
+  let a = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] - r[i][0]) * (r[j][1] + r[i][1]);
+  return a / 2;
+}
+function kmCuadrados(partes) {                 // superficie aproximada, corregida por la latitud
+  return partes.reduce((a, p) => {
+    const b = bbAnillo(p[0]), k = Math.cos((b.y0 + b.y1) / 2 * Math.PI / 180);
+    return a + p.reduce((s, r, i) => s + (i ? -1 : 1) * areaAnillo(r) * k, 0);
+  }, 0) * 12364;
+}
+// d3 quiere los anillos exteriores en sentido horario (al revés que GeoJSON): si un polígono ocupa más de medio mundo, está al revés
+function orientarD3(partes) {
+  partes.forEach(pt => {
+    if (geo.geoArea({ type: 'Polygon', coordinates: [pt[0]] }) > 2 * Math.PI) pt.forEach(r => r.reverse());
+    for (let k = 1; k < pt.length; k++) if (geo.geoArea({ type: 'Polygon', coordinates: [pt[k]] }) < 2 * Math.PI) pt[k].reverse();
+  });
+  return partes;
+}
+function distSegmento2(px, py, a, b) {
+  let x = a[0], y = a[1], dx = b[0] - x, dy = b[1] - y;
+  if (dx || dy) {
+    const t = ((px - x) * dx + (py - y) * dy) / (dx * dx + dy * dy);
+    if (t > 1) { x = b[0]; y = b[1]; } else if (t > 0) { x += dx * t; y += dy * t; }
+  }
+  dx = px - x; dy = py - y;
+  return dx * dx + dy * dy;
+}
+// Contornos simplificados cuando el mapa está alejado (Douglas-Peucker, en grados): todo el detalle a la vez sería lento y no se notaría
+const NIVELES_LOD = [0.25, 0.08, 0.025, 0.008];
+function simplificarLinea(r, tol) {
+  if (r.length < 5) return r;
+  const t2 = tol * tol, keep = new Uint8Array(r.length), pila = [[0, r.length - 1]];
+  keep[0] = 1; keep[r.length - 1] = 1;
+  while (pila.length) {
+    const [a, b] = pila.pop();
+    let max = -1, idx = -1;
+    for (let i = a + 1; i < b; i++) { const d = distSegmento2(r[i][0], r[i][1], r[a], r[b]); if (d > max) { max = d; idx = i; } }
+    if (max > t2) { keep[idx] = 1; pila.push([a, idx], [idx, b]); }
+  }
+  const out = [];
+  for (let k = 0; k < r.length; k++) if (keep[k]) out.push(r[k]);
+  return out;
+}
+function tolDetalle(s) {
+  const px = 0.6 / s * 180 / Math.PI;
+  for (const n of NIVELES_LOD) if (n <= px) return n;
+  return 0;
+}
+function partesLOD(f, tol) {
+  if (!tol) return f.partes;
+  f.lod = f.lod || {};
+  if (!f.lod[tol]) f.lod[tol] = f.partes.map(pt => {
+    const b = bbAnillo(pt[0]);
+    if (Math.max(b.x1 - b.x0, b.y1 - b.y0) < tol * 1.5) return null;          // islotes que no se verían
+    // al simplificar, un islote puede quedar del revés (y d3 lo pintaría como «todo el mundo menos él»)
+    const mismo = (r0, r1) => { const a0 = areaFirmada(r0), a1 = areaFirmada(r1); return a1 !== 0 && (a0 > 0) === (a1 > 0) ? r1 : null; };
+    const ext = mismo(pt[0], simplificarLinea(pt[0], tol));
+    if (!ext || ext.length < 4) return null;
+    return [ext].concat(pt.slice(1).map(h => mismo(h, simplificarLinea(h, tol))).filter(h => h && h.length >= 4));
+  }).filter(Boolean);
+  return f.lod[tol];
+}
+function lineaLOD(l, tol) {
+  if (!tol) return l.c;
+  l.lod = l.lod || {};
+  return l.lod[tol] || (l.lod[tol] = simplificarLinea(l.c, tol));
+}
+// Casquete que envuelve una caja de coordenadas (para no dibujar lo que queda detrás del globo o fuera de la vista). Lo que cruza el
+// antimeridiano (Rusia, la Antártida, Fiyi…), con un casquete centrado en el polo más cercano: la Antártida entera detrás del globo
+// confunde a d3, que la toma por algo que envuelve la vista y lo rellena todo
+function casquete(b) {
+  if (b.x1 - b.x0 > 180) {
+    const rn = (90 - b.y0) * Math.PI / 180, rs = (90 + b.y1) * Math.PI / 180;
+    return rn <= rs ? { c: [0, 90], r: rn } : { c: [0, -90], r: rs };
+  }
+  const c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  const r = Math.max(...[[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1], [c[0], b.y0], [c[0], b.y1], [b.x0, c[1]], [b.x1, c[1]]].map(q => geo.geoDistance(c, q)));
+  return { c, r };
+}
+
+/* ---------- Marruecos sin el Sáhara Occidental (paralelo 27° 40′ N), como en el editor de mapas ---------- */
+const LAT_SAHARA = 27 + 40 / 60;
+function recortarAnillo(r, norte) {
+  const dentro = p => norte ? p[1] >= LAT_SAHARA : p[1] <= LAT_SAHARA, out = [];
+  for (let i = 0; i < r.length - 1; i++) {
+    const a = r[i], b = r[i + 1], ia = dentro(a), ib = dentro(b);
+    if (ia) out.push(a);
+    if (ia !== ib) { const t = (LAT_SAHARA - a[1]) / (b[1] - a[1]); out.push([a[0] + t * (b[0] - a[0]), LAT_SAHARA]); }
+  }
+  if (out.length < 3) return null;
+  out.push(out[0].slice());
+  return out;
+}
+const recortarSahara = (partes, norte) => partes.map(rings => {
+  const ext = recortarAnillo(rings[0], norte);
+  return ext ? [ext].concat(rings.slice(1).map(h => recortarAnillo(h, norte)).filter(Boolean)) : null;
+}).filter(Boolean);
+
+/* ---------- Interpolación de zoom (van Wijk y Nuij, como d3.interpolateZoom): se aleja lo justo para el viaje ---------- */
+function interpolarZoom(w0, w1, d) {
+  const rho = 1.42, rho2 = rho * rho, rho4 = rho2 * rho2;
+  let S, f;
+  if (d * d < 1e-10) {
+    S = Math.log(w1 / w0) / rho;
+    f = t => ({ u: t, w: w0 * Math.exp(rho * t * S) });
+  } else {
+    const b0 = (w1 * w1 - w0 * w0 + rho4 * d * d) / (2 * w0 * rho2 * d), b1 = (w1 * w1 - w0 * w0 - rho4 * d * d) / (2 * w1 * rho2 * d);
+    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1), ch = Math.cosh(r0), sh = Math.sinh(r0);
+    S = (r1 - r0) / rho;
+    f = t => { const s = t * S; return { u: w0 / (rho2 * d) * (ch * Math.tanh(rho * s + r0) - sh), w: w0 * ch / Math.cosh(rho * s + r0) }; };
+  }
+  f.duracion = isFinite(S) ? Math.abs(S) * 1000 * rho / Math.SQRT2 : 1800;
+  return f;
+}
+const escalaDeZoom = (z, lat) => 256 / Math.PI * Math.pow(2, z) / Math.max(0.15, Math.cos(lat * Math.PI / 180));
+
+function iniciar() {
+  const raiz = document.getElementById(ID);
+  if (!raiz || raiz.dataset.gpListo) return;
+  raiz.dataset.gpListo = '1';
+  const $ = s => raiz.querySelector(s);
+
+  // Algunos editores quitan las etiquetas <link>: se reponen las fuentes. Con el CSS aparte, si aún no ha llegado (o es de otra versión),
+  // el gráfico se queda en blanco hasta que llega, y se pide main.css?v=… a la misma carpeta que este script
+  if (!document.querySelector(`link[href="${FUENTES}"]`)) enlazarCSS(FUENTES);
+  const cssListo = () => getComputedStyle(raiz).getPropertyValue('--gp-css').trim() === VERSION_CSS;
+  if (!cssListo()) {
+    raiz.style.visibility = 'hidden';
+    let mostrado = false;
+    const mostrar = () => { if (mostrado) return; mostrado = true; raiz.style.visibility = ''; pedirMedida(true); };
+    if (carpeta) { const l = enlazarCSS(carpeta + 'main.css?v=' + VERSION_CSS); l.addEventListener('load', mostrar); l.addEventListener('error', mostrar); }
+    const vigila = setInterval(() => { if (cssListo()) { clearInterval(vigila); mostrar(); } }, 100);
+    setTimeout(() => { clearInterval(vigila); mostrar(); }, 4000);
+  }
+
+  const scrolly = $('.gp-scrolly'), escena = $('.gp-escena'), lienzo = $('.gp-lienzo'), barra = $('.gp-progreso span');
+  const cabecera = $('.gp-cabecera'), cabCap = $('.gp-cab-cap'), cabTit = $('.gp-cab-tit'), capaTarjetas = $('.gp-tarjetas');
+  const galeria = $('.gp-galeria'), galIn = $('.gp-gal-in'), galMarco = $('.gp-gal-marco'), galTexto = $('.gp-gal-texto'), galCuenta = $('.gp-gal-cuenta');
+  const aviso = $('.gp-aviso'), cajaPasos = $('.gp-pasos'), pie = $('.gp-pie');
+  const titular = $('.gp-titular'), entradilla = $('.gp-entradilla');
+  const ctx = lienzo.getContext('2d');
+  const popup = document.createElement('div'), leyenda = document.createElement('p');
+  popup.className = 'gp-popup'; popup.setAttribute('aria-hidden', 'true');
+  leyenda.className = 'gp-leyenda'; leyenda.setAttribute('aria-hidden', 'true');
+  const cajaZoom = document.createElement('div');
+  cajaZoom.className = 'gp-zoom';
+  cajaZoom.innerHTML = '<button type="button" class="gp-zoom-btn" data-z="1" aria-label="Acercar el mapa" title="Acercar (también con Ctrl + rueda)"></button>'
+    + '<button type="button" class="gp-zoom-btn" data-z="-1" aria-label="Alejar el mapa" title="Alejar (también con Ctrl + rueda)"></button>';
+  const [btnMas, btnMenos] = cajaZoom.querySelectorAll('button');
+  const controles = document.createElement('div'), indice2 = document.createElement('div');
+  controles.className = 'gp-controles';
+  indice2.className = 'gp-indice'; indice2.hidden = true;
+  indice2.innerHTML = `<button type="button" class="gp-indice-btn" aria-expanded="false" aria-controls="${ID}-indice"><span class="gp-indice-ico" aria-hidden="true"></span>Índice</button>`
+    + `<ol class="gp-indice-lista" id="${ID}-indice" hidden></ol>`;
+  const btnIndice = indice2.querySelector('.gp-indice-btn'), listaIndice = indice2.querySelector('.gp-indice-lista');
+  controles.append(indice2, cajaZoom);
+  escena.append(leyenda, popup, controles);
+  const reducido = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  raiz.classList.add('gp-js');
+
+  /* ---------- Dentro del embed de EpData (iframe con scroll propio) ---------- */
+  // La barra de scroll del iframe no se ve, y la web de fuera sabe si el lector ya ha empezado a bajar: mensaje { gpGrafico: ID, arriba }
+  const enMarco = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+  if (enMarco) {
+    const st = document.createElement('style');
+    st.textContent = 'html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar{display:none}';
+    (document.head || document.documentElement).appendChild(st);
+  }
+  let arribaAvisado = null;
+  function avisarArriba() {
+    if (!enMarco) return;
+    const se = document.scrollingElement || document.documentElement, arriba = se.scrollTop < 40;
+    if (arriba === arribaAvisado) return;
+    arribaAvisado = arriba;
+    try { window.parent.postMessage({ gpGrafico: ID, arriba }, '*'); } catch (e) {}
+  }
+
+  /* ---------- Estado ---------- */
+  let capitulos = [], pasos = [], actual = -1, capActual = null, llegado = false, listo = false, intro = null, maxVisto = -1;
+  let W = 0, H = 0, dpr = 1, lateral = false, claveMedida = '', disparo = 0, colX = 14, colW = 300, cabY = 16, altoCab = 70, zonaY1 = 14;
+  let paises = null, porCodigo = new Map(), indice = new Map(), fronteras = null, fallos = { paises: false };
+  // Cámara: centro del globo [lon, lat], escala (radio de la Tierra en píxeles) y punto de la pantalla donde queda el centro
+  const cam = { c: [10, 18], s: 200, fx: 0, fy: 0 };
+  let zoomDeriva = 1, deriva = null, vuelo = null, giro = true, arrastre = null, inercia = null, visible = true;
+  let animZoom = null, pellizco = null;              // zoom del lector: con los botones (animado) y con dos dedos
+  const capasRealce = [];                         // países destacados: { paises, a (opacidad), obj (opacidad a la que va) }
+  const rotulos = { lista: [], a: 0, obj: 0 };    // nombres sobre el mapa
+  const calor = { puntos: [], a: 0, obj: 0, t0: 0 }; // puntos de «puntos-calor»
+  const senal = { lista: [], a: 0, obj: 0, t0: 0 };  // lo que se rodea y se señala («señalar»)
+  const puntosIntro = { lista: [], a: 0, obj: 0, ultimo: 0 };   // puntos rojos de la intro
+  const resalte = { paises: [], a: 0, obj: 0 };    // contorno negro de los territorios del paso de gobiernos que se ve
+  const enlazados = new Map();                     // JSON enlazados desde los capítulos (gobiernos), por su ruta
+
+  /* ---------- Contenidos (datos.json) ---------- */
+  function urlDatos() {
+    const u = raiz.dataset.json || DATOS;
+    try { return new URL(u, carpeta || document.baseURI).href; } catch (e) { return u; }
+  }
+  function cargarDatos() {
+    const url = urlDatos();
+    return fetchConTiempo(url, 20000, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status} al pedir ${url}`); return r.text(); })
+      .then(txt => {
+        try { return JSON.parse(txt.replace(/^\uFEFF/, '')); } catch (e) {
+          const m = /position (\d+)/.exec(e.message), linea = m ? txt.slice(0, +m[1]).split('\n').length : null;
+          throw new Error(`el JSON no es válido${linea ? ` (mira la línea ${linea})` : ''}: ${e.message}`);
+        }
+      });
+  }
+  function errorDatos(e) {
+    console.warn(`[${ID}] No se han podido cargar los contenidos:`, e.message);
+    titular.textContent = 'No se han podido cargar los contenidos';
+    entradilla.textContent = `Revisa datos.json: ${e.message}`;
+  }
+
+  function leerCapitulo(c, i) {
+    const num = campo(c, 'capitulo', 'numero', 'num', 'chapter');
+    const titulo = String(campo(c, 'titulo-capitulo', 'titulo de capitulo', 'titulocapitulo', 'titulo', 'title') || '').trim();
+    const lugarCrudo = campo(c, 'lugar', 'lugares', 'pais', 'paises', 'place');
+    const L = lugarCrudo && typeof lugarCrudo === 'object' && !Array.isArray(lugarCrudo) ? lugarCrudo : null;
+    const textos = lista(campo(c, 'textos-capitulo', 'textos de capitulo', 'textos', 'parrafos', 'texto'))
+      .map(t => lista(t).map(x => String(x == null ? '' : x).trim()).filter(Boolean)).filter(l => l.length);
+    const fotos = lista(campo(c, 'url-fotos', 'urlfotos', 'fotos', 'galeria', 'imagenes')).map(f => {
+      if (typeof f === 'string') return { url: f, pie: '', credito: '' };
+      if (!f || typeof f !== 'object') return null;
+      return { url: String(campo(f, 'url', 'src', 'imagen', 'foto') || '').trim(), pie: String(campo(f, 'pie-de-foto', 'pie', 'piedefoto', 'caption', 'texto') || ''),
+        credito: String(campo(f, 'credito', 'autor', 'firma') || '') };
+    }).filter(f => f && f.url);
+    const centro = campo(c, 'centro') || (L && campo(L, 'centro'));
+    const zoom = campo(c, 'zoom') != null ? campo(c, 'zoom') : L ? campo(L, 'zoom') : undefined;
+    const etqC = campo(c, 'etiqueta', 'etiquetas'), etiqueta = etqC !== undefined ? etqC : L ? campo(L, 'etiqueta', 'etiquetas') : undefined;
+    // puntos del mapa de calor: {"lat": …, "lon": …} (o [latitud, longitud]); «peso» opcional para que uno cuente más
+    const calor = lista(campo(c, 'puntos-calor', 'mapa-calor', 'calor', 'hotspots')).map(pt => {
+      let lat = NaN, lon = NaN, peso = 1;
+      if (Array.isArray(pt)) { lat = +pt[0]; lon = +pt[1]; if (pt.length > 2 && isFinite(+pt[2])) peso = +pt[2]; }
+      else if (pt && typeof pt === 'object') {
+        lat = +campo(pt, 'lat', 'latitud', 'latitud_aprox'); lon = +campo(pt, 'lon', 'lng', 'longitud', 'longitud_aprox');
+        const v = campo(pt, 'peso', 'valor'); if (v != null && isFinite(+v)) peso = +v;
+      }
+      return isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 ? { ll: [lon, lat], peso: limitar(peso, 0, 5) } : null;
+    }).filter(Boolean);
+    // orden de aparición al azar (siempre el mismo), uno cada POP_PASO ms
+    let semilla = 7919;
+    const orden = calor.map((_, k) => k);
+    for (let k = orden.length - 1; k > 0; k--) { semilla = (semilla * 16807) % 2147483647; const j = semilla % (k + 1); [orden[k], orden[j]] = [orden[j], orden[k]]; }
+    orden.forEach((k, n) => { calor[k].retraso = n * POP_PASO; });
+    // lo que se rodea con un círculo y se señala con su nombre: {"texto", "lat", "lon", "radio-km", "lado"}
+    const sRaw = campo(c, 'senalar', 'rodear', 'anotaciones', 'anotacion');
+    const senales = (sRaw && typeof sRaw === 'object' && !Array.isArray(sRaw) && campo(sRaw, 'lat', 'latitud') !== undefined ? [sRaw] : lista(sRaw)).map(a => {
+      if (!a || typeof a !== 'object') return null;
+      const lat = +campo(a, 'lat', 'latitud'), lon = +campo(a, 'lon', 'lng', 'longitud'), km = +campo(a, 'radio-km', 'radio');
+      if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90) return null;
+      const lado = clave(campo(a, 'lado', 'posicion') || 'derecha');
+      return { texto: String(campo(a, 'texto', 'nombre') || '').trim(), ll: [lon, lat], km: isFinite(km) && km > 0 ? km : 60,
+        lado: /^(arriba|abajo|izquierda)$/.test(lado) ? lado : 'derecha', punto: campo(a, 'punto') === true };
+    }).filter(Boolean);
+    const gobRef = campo(c, 'gobiernos', 'gobiernos-json');
+    const gobDatos = typeof gobRef === 'string' ? enlazados.get(gobRef.trim()) : gobRef && typeof gobRef === 'object' ? gobRef : null;
+    const gob = gobDatos ? leerGobiernos(gobDatos) : null;
+    const nombreCap = num == null || num === '' ? `Capítulo ${i + 1}` : /^\s*\d+\s*$/.test(String(num)) ? `Capítulo ${String(num).trim()}` : String(num).trim();
+    const numero = num == null || String(num).trim() === '' ? String(i + 1) : String(num).trim();
+    return {
+      i, titulo, nombreCap, numero, textos, fotos, lugarCrudo: L ? (campo(L, 'paises', 'lugares', 'pais', 'nombre') || '') : lugarCrudo,
+      nombreLugar: L && campo(L, 'nombre', 'texto') ? String(campo(L, 'nombre', 'texto')) : null,
+      centro: Array.isArray(centro) && centro.length === 2 && centro.every(v => isFinite(+v)) ? [+centro[0], +centro[1]] : null,
+      zoom: zoom != null && isFinite(+zoom) ? +zoom : null, etiqueta, calor, senales, gob, colores: null, geo: null,
+      contorno: campo(c, 'contorno') !== false, excluir: lista(campo(c, 'excluir')).map(x => String(x)).filter(Boolean), obj: null, zona: null, tarjetas: []
+    };
+  }
+  // JSON de gobiernos: por territorio, el gobernante del primer corte (antes) y del último (ahora), si ha cambiado y quién hubo entremedias
+  function leerGobiernos(d) {
+    const persona = o => ({ nombre: String(campo(o, 'gobernante', 'nombre') || '').trim(), bloque: clave(campo(o, 'bloque') || ''), estado: String(campo(o, 'estado') || '').trim(),
+      partido: String(campo(o, 'partido') || '').trim() });
+    const corte = String(campo(d, 'fecha_corte') || '9999'), base = String(campo(d, 'fecha_base') || '0000');
+    // formato sencillo: cada territorio con su lista de «gobernantes», en orden, y lo demás escrito tal cual
+    const sencillo = t => {
+      const cadena = lista(campo(t, 'gobernantes')).filter(g => g && typeof g === 'object').map(g => Object.assign(persona(g), {
+        desde: String(campo(g, 'desde') || '').trim() || null, hasta: String(campo(g, 'hasta') || '').trim() || null }));
+      const escRaw = campo(t, 'escanos', 'escaños', 'resultado');
+      const escanos = lista(escRaw).filter(x => x && typeof x === 'object').map(x => ({ nombre: String(campo(x, 'partido', 'nombre') || ''), n: +campo(x, 'escanos', 'escaños'),
+        color: campo(x, 'color') ? String(campo(x, 'color')) : null }));
+      const hemi = escanos.length && escanos.every(x => x.nombre && isFinite(x.n) && x.n >= 0) && escanos.some(x => x.n > 0) ? escanos : null;
+      if (!cadena.length && campo(t, 'texto', 'popup') == null && !hemi) return null;
+      if (!cadena.length) cadena.push({ nombre: '', bloque: '', estado: '', partido: '', desde: null, hasta: null });
+      const ahora = Object.assign({}, cadena[cadena.length - 1]), cambio = cadena.length > 1, el = campo(t, 'eleccion', 'elecciones');
+      let eleccion = null;
+      if (el && typeof el === 'object' && campo(el, 'ganador')) {
+        const n = +campo(el, 'escanos'), tot = +campo(el, 'de', 'escanos_totales', 'total');
+        eleccion = { nombre: String(campo(el, 'ganador')), bloque: clave(campo(el, 'bloque') || ''), tipo: String(campo(el, 'tipo') || ''), fecha: String(campo(el, 'fecha') || ''),
+          escanos: isFinite(n) && n > 0 ? n : null, total: isFinite(tot) && tot > 0 ? tot : null };
+      }
+      const pop = campo(t, 'texto', 'popup'), m = campo(t, 'marcar', 'marcar_en_mapa'), nota = campo(t, 'nota');
+      return { id: String(campo(t, 'id', 'id_territorio', 'iso3') || '').toUpperCase(), iso3: String(campo(t, 'iso3') || campo(t, 'id', 'id_territorio') || '').toUpperCase(),
+        nombre: String(campo(t, 'nombre', 'pais', 'territorio') || ''), antes: Object.assign({}, cadena[0]), ahora, cadena, cambio, eleccion, zona: null,
+        popup: pop == null ? [] : (Array.isArray(pop) ? pop : [pop]).map(x => String(x == null ? '' : x)).filter(x => x.trim()),
+        desde: !cambio && ahora.desde ? ahora.desde.slice(0, 4) : null, marcar: m != null ? !!m : cambio, nota: nota ? String(nota) : '', escanos: hemi };
+    };
+    const territorios = lista(campo(d, 'territorios', 'paises')).filter(t => t && typeof t === 'object').map(t => {
+      if (Array.isArray(campo(t, 'gobernantes')) || campo(t, 'texto') !== undefined || campo(t, 'escanos', 'escaños') !== undefined) return sencillo(t);
+      const cortes = Object.keys(t).filter(k => /_\d{4}$/.test(k) && t[k] && typeof t[k] === 'object' && campo(t[k], 'gobernante') !== undefined)
+        .sort((a, b) => +a.slice(-4) - +b.slice(-4));
+      if (!cortes.length) return null;
+      const antes = persona(t[cortes[0]]), ahora = persona(t[cortes[cortes.length - 1]]), objAhora = t[cortes[cortes.length - 1]];
+      const eventos = lista(campo(t, 'eventos')).filter(ev => ev && typeof ev === 'object').sort((a, b) => String(campo(a, 'fecha')).localeCompare(String(campo(b, 'fecha'))));
+      // Cadena de gobernantes en el periodo: el del primer corte y cada entrante de un relevo efectivo, con la fecha del relevo
+      const cadena = [Object.assign({}, antes, { desde: null, hasta: null })];
+      eventos.forEach(ev => {
+        if (campo(ev, 'antecedente') === true || !(campo(ev, 'cambio_efectivo') === true || campo(ev, 'cambio_gobernante') === true)) return;
+        const en = campo(ev, 'entrante');
+        if (!en || typeof en !== 'object' || !campo(en, 'gobernante')) return;
+        const f = String(campo(ev, 'fecha') || '');
+        cadena[cadena.length - 1].hasta = f;
+        cadena.push(Object.assign(persona(en), { desde: f, hasta: null }));
+      });
+      if (cadena.length > 1 || antes.nombre !== ahora.nombre) {
+        if (cadena[cadena.length - 1].nombre !== ahora.nombre) cadena.push(Object.assign({}, ahora, { desde: null, hasta: null }));
+        Object.assign(cadena[cadena.length - 1], { estado: ahora.estado, bloque: ahora.bloque });
+      }
+      // Desde cuándo gobierna el actual: «desde» en el JSON o, si no, la última toma de posesión o sucesión del gobierno (no de la jefatura del
+      // Estado ni prevista) que traigan sus eventos
+      let desde = campo(objAhora, 'desde', 'en_el_cargo_desde', 'inicio_mandato');
+      if (desde == null) desde = campo(t, 'desde', 'gobernante_desde', 'en_el_cargo_desde');
+      if (desde == null) {
+        const ev = eventos.filter(ev => {
+          const tipo = String(campo(ev, 'tipo') || ''), en = campo(ev, 'entrante'), f = String(campo(ev, 'fecha') || '');
+          return /posesion|sucesion|transicion/.test(tipo) && !/presidencial|prevista|jefatura/.test(tipo) && campo(ev, 'estado') !== 'previsto' && f <= corte
+            && (!en || typeof en !== 'object' || String(campo(en, 'gobernante') || '').trim() === ahora.nombre);
+        }).pop();
+        if (ev) desde = String(campo(ev, 'fecha') || '').slice(0, 4);
+      }
+      const cambio = cadena.length > 1;
+      // sin relevo todavía, pero con unas elecciones en el periodo que gana otro (Serbia): eso es lo que se cuenta
+      let eleccion = null;
+      if (!cambio) {
+        const ev = eventos.filter(ev => {
+          const f = String(campo(ev, 'fecha') || ''), g = campo(ev, 'ganador');
+          return /^eleccion/.test(String(campo(ev, 'tipo') || '')) && campo(ev, 'antecedente') !== true && campo(ev, 'estado') !== 'previsto' && f > base && f <= corte && g && typeof g === 'object';
+        }).pop();
+        const g = ev ? persona(campo(ev, 'ganador')) : null;
+        if (g && (g.nombre ? g.nombre !== ahora.nombre : g.partido && g.partido !== ahora.partido)) {
+          const def = campo(ev, 'resultados_definitivos'), filas = lista((def && campo(def, 'listas')) || campo(ev, 'resultados'));
+          const fila = filas.find(r => r && typeof r === 'object' && String(campo(r, 'partido') || '').trim() === g.partido);
+          const total = (def && campo(def, 'escanos_totales')) || campo(ev, 'escanos_totales');
+          const ng = campo(t, 'nuevo_gobierno'), pendiente = ng && typeof ng === 'object' && /pendiente/i.test(String(campo(ng, 'estado') || ''));
+          const posesion = eventos.find(e => /posesion/.test(String(campo(e, 'tipo') || '')) && String(campo(e, 'fecha') || '') > corte);
+          eleccion = { nombre: g.nombre || g.partido, bloque: g.bloque, tipo: String(campo(ev, 'tipo')), fecha: String(campo(ev, 'fecha') || ''),
+            escanos: fila && isFinite(+campo(fila, 'escanos')) ? +campo(fila, 'escanos') : null, total: isFinite(+total) && +total > 0 ? +total : null,
+            enFunciones: /funciones/i.test(ahora.estado), pendiente, posesion: posesion ? String(campo(posesion, 'fecha') || '') : null };
+        }
+      }
+      // texto propio para el popup (sustituye al automático): "popup": "…" o una lista de líneas
+      const pop = campo(t, 'popup', 'texto_popup', 'texto_mapa');
+      const m = campo(t, 'marcar_en_mapa'), m2 = campo(t, 'cambio_de_gobierno_2026');
+      return { id: String(campo(t, 'id_territorio') || campo(t, 'iso3') || '').toUpperCase(), iso3: String(campo(t, 'iso3') || '').toUpperCase(),
+        nombre: String(campo(t, 'pais', 'territorio', 'nombre') || ''), antes, ahora, cadena, cambio, eleccion, zona: null,
+        popup: pop == null ? [] : (Array.isArray(pop) ? pop : [pop]).map(x => String(x == null ? '' : x)).filter(x => x.trim()),
+        desde: desde != null && String(desde).trim() ? String(desde).trim().slice(0, 4) : null,
+        marcar: m != null ? !!m : m2 != null ? !!m2 : cambio };
+    }).filter(Boolean);
+    const sinAnio = territorios.filter(t => !t.cambio && !t.desde && !t.eleccion && !t.popup.length && t.ahora.nombre).map(t => t.nombre);
+    if (sinAnio.length) console.warn(`[${ID}] Sin año de inicio del gobierno (añade "desde" en su territorio del JSON): ${sinAnio.join(', ')}`);
+    const mes = f => { const m = /^(\d{4})-(\d{2})/.exec(String(f || '')); return m ? `${MESES[+m[2] - 1]} de ${m[1]}` : null; };
+    const anio = String(campo(d, 'anio', 'año') || (/^(\d{4})/.exec(String(campo(d, 'fecha_corte') || '')) || [])[1] || '');
+    const ley = campo(d, 'leyenda'), pista = campo(d, 'pista'), col = campo(d, 'colorear'), tc = campo(d, 'titulo_colores');
+    const cp = campo(d, 'colores_partidos', 'colores_de_partidos'), partidos = {};
+    if (cp && typeof cp === 'object' && !Array.isArray(cp)) Object.keys(cp).forEach(k => { if (k.charAt(0) !== '_' && typeof cp[k] === 'string' && cp[k].trim()) partidos[k.trim()] = cp[k].trim(); });
+    const hasta = mes(campo(d, 'fecha_corte'));
+    return { territorios, desde: mes(campo(d, 'fecha_base')), hasta, anio, colorear: col == null ? true : !!col, partidos,
+      tituloColores: tc != null ? String(tc) : hasta ? `Gobierno en ${hasta}` : 'Gobierno actual',
+      leyenda: ley != null ? String(ley) : `Cambio de gobierno${anio ? ' en ' + anio : ''}`, pista: pista != null ? String(pista) : 'Pulsa en un país para ver más' };
+  }
+  // Antes de montar los pasos, los JSON de gobiernos que enlacen los capítulos (de ellos depende cuántos pasos hay)
+  function cargarEnlazados(datos) {
+    const caps = Array.isArray(datos) ? datos : lista(campo(datos, 'capitulos', 'chapters'));
+    const rutas = [...new Set(caps.map(c => c && typeof c === 'object' ? campo(c, 'gobiernos', 'gobiernos-json') : null).filter(u => typeof u === 'string' && u.trim()).map(u => u.trim()))];
+    return Promise.all(rutas.map(u => {
+      let url = u;
+      try { url = new URL(u, urlDatos()).href; } catch (e) {}
+      return fetchConTiempo(url, 20000, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(j => { enlazados.set(u, j); })
+        .catch(e => console.warn(`[${ID}] No se ha podido cargar ${u} (los gobiernos de ese capítulo no se verán):`, e.message));
+    })).then(() => datos);
+  }
+  // «Hungría, Serbia, Alemania» → ['Hungría', 'Serbia', 'Alemania']
+  const piezasLugar = v => lista(v).flatMap(x => String(x == null ? '' : x).split(/[,;]/)).map(s => s.trim()).filter(Boolean);
+  const unirConY = l => l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+  // «10. Latinoamérica» (con un «capitulo» que no sea un número, «Epílogo - Latinoamérica»)
+  const prefijoCap = cap => /^\d+$/.test(cap.numero) ? cap.numero + '.' : cap.numero;
+  const etiquetaCap = cap => /^\d+$/.test(cap.numero) ? `${cap.numero}.${cap.textoLugar ? ' ' + cap.textoLugar : ''}` : cap.numero + (cap.textoLugar ? ' - ' + cap.textoLugar : '');
+
+  function construir(datos) {
+    const caps = Array.isArray(datos) ? datos : lista(campo(datos, 'capitulos', 'chapters'));
+    capitulos = caps.filter(c => c && typeof c === 'object').map(leerCapitulo);
+    if (!capitulos.length) console.warn(`[${ID}] El JSON no trae capítulos (llave «capitulos»).`);
+    capitulos.forEach(cap => { cap.textoLugar = cap.nombreLugar || unirConY(piezasLugar(cap.lugarCrudo)); });
+
+    // Portada
+    const tit = campo(datos, 'titular', 'titulo'), ent = campo(datos, 'entradilla', 'subtitulo');
+    titular.innerHTML = limpiarHtml(tit || '');
+    entradilla.innerHTML = limpiarHtml(ent || '');
+    atarFinal(titular);
+
+    // Pie: notas, fuentes y firma
+    const notas = lista(campo(datos, 'notas')).map(n => limpiarHtml(n)).filter(Boolean);
+    const fuentes = lista(campo(datos, 'fuentes', 'fuente')).map(n => limpiarHtml(n)).filter(Boolean);
+    const firma = campo(datos, 'firma');
+    let html = '';
+    if (notas.length) html += `<div class="gp-pie-bloque"><p class="gp-pie-tit">${notas.length > 1 ? 'Notas' : 'Nota'}:</p>${notas.map(n => `<p>${n}</p>`).join('')}</div>`;
+    if (fuentes.length) html += `<div class="gp-pie-bloque">${fuentes.map((f, k) => `<p>${k ? '' : `<span class="gp-pie-tit">${fuentes.length > 1 ? 'Fuentes' : 'Fuente'}:</span> `}${f}</p>`).join('')}</div>`;
+    html += `<p class="gp-firma">${esc(firma || `Europa Press (${new Date().getFullYear()})`)}</p>`;
+    pie.innerHTML = html;
+    pie.querySelectorAll('p').forEach(atarFinal);
+
+    // Fotos borrosas e irreconocibles mientras "fotos_borrosas" sea true
+    raiz.classList.toggle('gp-fotos-borrosas', campo(datos, 'fotos_borrosas', 'fotosborrosas') === true);
+    // Intro: un párrafo (o varios) que sale con el globo del principio; se destacan los países que nombra (o los de su «lugar»)
+    const iRaw = campo(datos, 'intro', 'introduccion', 'introducción');
+    const iTxt = iRaw && typeof iRaw === 'object' && !Array.isArray(iRaw) ? campo(iRaw, 'texto', 'textos', 'parrafo', 'parrafos') : iRaw;
+    const iTextos = lista(iTxt).map(x => String(x == null ? '' : x).trim()).filter(Boolean);
+    const iObj = iRaw && typeof iRaw === 'object' && !Array.isArray(iRaw) ? iRaw : {};
+    intro = iTextos.length ? { textos: iTextos, lugarCrudo: campo(iObj, 'lugar', 'lugares', 'paises') != null ? campo(iObj, 'lugar', 'lugares', 'paises') : null,
+      anadir: campo(iObj, 'añadir', 'anadir', 'mas', 'extra'), conManifestaciones: campo(iObj, 'manifestaciones') !== false,
+      conCambios: campo(iObj, 'cambios_de_gobierno', 'cambios') !== false,
+      tarjetas: [], gob: null, sinCabecera: true, etiqueta: false, nombreCap: 'Intro', geo: null, colores: null, marcados: [], zona: null, obj: null } : null;
+
+    // Pasos: antes del primer capítulo; por capítulo, su título, un paso por texto y la galería si hay fotos; y el final
+    pasos = [{ tipo: 'inicio', ci: -1, alto: ALTO.inicio }];
+    capitulos.forEach((cap, ci) => {
+      pasos.push({ tipo: 'titulo', ci, alto: ALTO.titulo });
+      cap.textos.forEach((t, ti) => pasos.push({ tipo: 'texto', ci, ti, alto: ALTO.texto }));
+      if (cap.fotos.length) pasos.push({ tipo: 'galeria', ci, alto: ALTO.galeria });
+    });
+    pasos.push({ tipo: 'cierre', ci: -2, alto: ALTO.cierre });
+    pintarIndice();
+
+    cajaPasos.innerHTML = ''; capaTarjetas.innerHTML = '';
+    pasos.forEach(p => {
+      const el = document.createElement('div');
+      el.className = 'gp-paso'; el.style.setProperty('--gp-h', p.alto);
+      p.el = el;
+      const cap = capitulos[p.ci];
+      // para los lectores de pantalla, lo que se ve en la escena va también aquí, oculto y en su orden
+      if (p.tipo === 'titulo') el.innerHTML = `<h3 class="gp-oculto">${esc(etiquetaCap(cap))}. ${esc(cap.titulo)}</h3>`
+        + (cap.gob ? '<ul class="gp-oculto"></ul>' : '');
+      if (p.tipo === 'titulo' && cap.gob) { cap.listaSR = el.querySelector('ul'); ponerListaSR(cap); }
+      if (p.tipo === 'inicio' && intro) {
+        el.innerHTML = `<div class="gp-oculto">${intro.textos.map(h => `<p>${limpiarHtml(h)}</p>`).join('')}</div>`;
+        const t = document.createElement('div'), dentro = document.createElement('div');
+        t.className = 'gp-tarjeta'; dentro.className = 'gp-tarjeta-in';
+        intro.textos.forEach(h => { const par = document.createElement('p'); par.innerHTML = limpiarHtml(h); envolverPalabras(par); dentro.appendChild(par); });
+        t.appendChild(dentro); capaTarjetas.appendChild(t);
+        p.tarjeta = t; intro.tarjetas.push(dentro);
+      }
+      if (p.tipo === 'texto') {
+        el.innerHTML = `<div class="gp-oculto">${cap.textos[p.ti].map(h => `<p>${limpiarHtml(h)}</p>`).join('')}</div>`;
+        const t = document.createElement('div'), dentro = document.createElement('div');
+        t.className = 'gp-tarjeta'; dentro.className = 'gp-tarjeta-in';
+        cap.textos[p.ti].forEach(h => {
+          const par = document.createElement('p');
+          par.innerHTML = limpiarHtml(h);
+          envolverPalabras(par);
+          dentro.appendChild(par);
+        });
+        t.appendChild(dentro); capaTarjetas.appendChild(t);
+        p.tarjeta = t; cap.tarjetas.push(dentro);
+      }
+      cajaPasos.appendChild(el);
+    });
+    prepararNotas();
+    registrarGeometrias(campo(datos, 'geometrias'));
+    if (paises) resolverTodos();
+    pedirMedida(true);
+    prepararEntrada();
+  }
+
+  /* ---------- Contornos de países ---------- */
+  function prop(p, ...ks) {
+    for (const k of ks) for (const v of [p[k], p[k.toLowerCase()]]) if (v != null && v !== '' && String(v) !== '-99') return v;
+    return null;
+  }
+  // Un país (o una zona propia) listo para dibujar: anillos orientados para d3, caja, casquete, partes principales y punto del nombre
+  function crearZona(p, cod, partes) {
+    {
+      // la Antártida de Natural Earth baja hasta el polo por el antimeridiano: esos vértices sobran (queda el anillo de la costa
+      // alrededor del polo, que d3 entiende) y, si se dejan, a mucho zoom d3 la rellena por fuera y tapa el mar
+      partes = partes.map(pt => pt.map(r => {
+        if (!r.some(q => Math.abs(q[1]) >= 89.99)) return r;
+        const s = r.filter(q => Math.abs(q[1]) < 89.99);
+        if (s.length && (s[0][0] !== s[s.length - 1][0] || s[0][1] !== s[s.length - 1][1])) s.push(s[0].slice());
+        return s;
+      }).filter(r => r.length >= 4)).filter(pt => pt.length);
+      if (!partes.length) return null;
+      orientarD3(partes);
+      const bbs = partes.map(pt => bbAnillo(pt[0])), bb = unirBB(bbs);
+      // la parte mayor y sus vecinas (para encuadrar sin territorios lejanos: Francia sin la Guayana, EE. UU. sin Hawái…)
+      let iMayor = 0;
+      partes.forEach((pt, k) => { if (areaAnillo(pt[0]) > areaAnillo(partes[iMayor][0])) iMayor = k; });
+      const m = bbs[iMayor], margen = Math.max(1, Math.hypot(m.x1 - m.x0, m.y1 - m.y0) * 0.3);
+      const principales = partes.filter((pt, k) => bbs[k].x1 >= m.x0 - margen && bbs[k].x0 <= m.x1 + margen && bbs[k].y1 >= m.y0 - margen && bbs[k].y0 <= m.y1 + margen);
+      const lx = +prop(p, 'LABEL_X'), ly = +prop(p, 'LABEL_Y');
+      return ({
+        cod, iso3: String(prop(p, 'ISO_A3_EH', 'ISO_A3') || '').toUpperCase(), iso2: String(prop(p, 'ISO_A2_EH', 'ISO_A2') || '').toUpperCase(),
+        nombre: String(prop(p, 'NAME_ES', 'NAME', 'ADMIN') || ''), props: p, partes, principales, bb, cap: casquete(bb),
+        continente: String(prop(p, 'CONTINENT') || ''), km2: kmCuadrados(partes),
+        ll: isFinite(lx) && isFinite(ly) && prop(p, 'LABEL_X') != null ? [lx, ly] : geo.geoCentroid({ type: 'Polygon', coordinates: partes[iMayor] })
+      });
+    }
+  }
+  // Contornos que trae datos.json en «geometrias» (por ejemplo, regiones como Sajonia): se buscan por su id y por su nombre
+  function registrarGeometrias(fc) {
+    lista(fc && fc.features ? fc.features : fc).forEach(f => {
+      if (!f || !f.geometry) return;
+      const p = f.properties || {}, id = String(campo(p, 'id', 'codigo', 'id_territorio') || '').toUpperCase(), nombre = String(campo(p, 'nombre', 'name') || id);
+      const z = crearZona({ NAME_ES: nombre }, id || normNombre(nombre).toUpperCase(), partesDe(f.geometry));
+      if (!z) return;
+      if (id) porCodigo.set(id, z);
+      [nombre, ...lista(campo(p, 'alias', 'aliases'))].forEach(n => { const k = normNombre(n); if (k) indice.set(k, z); });
+    });
+  }
+  function prepararPaises(d) {
+    const lista0 = [];
+    let sahara = null;
+    const anadir = (p, cod, partes) => { const z = crearZona(p, cod, partes); if (z) lista0.push(z); };
+    (d.features || []).forEach(f => {
+      const p = f.properties || {}, cod = String(prop(p, 'ADM0_A3', 'ISO_A3', 'SOV_A3') || '').toUpperCase(), partes = partesDe(f.geometry);
+      if (cod === 'MAR') {
+        anadir(p, cod, recortarSahara(partes, true));
+        const sur = recortarSahara(partes, false);
+        if (sur.length) sahara = sahara || { p: { NAME_ES: 'Sahara Occidental', ADM0_A3: 'SAH', CONTINENT: 'Africa' }, partes: [] }, sahara.partes.push(...sur);
+      } else if (cod === 'SAH' || cod === 'ESH') { sahara = sahara || { p, partes: [] }; sahara.p = p; sahara.partes.push(...partes); }
+      else anadir(p, cod, partes);
+    });
+    if (sahara) anadir(sahara.p, 'SAH', sahara.partes);
+    paises = lista0;
+    // Índice de nombres: los de Natural Earth, los códigos y el nombre en castellano que da el navegador
+    let dn = null;
+    try { dn = new Intl.DisplayNames(['es'], { type: 'region' }); } catch (e) {}
+    const poner = (k, f) => { const n = normNombre(k); if (n && !indice.has(n)) indice.set(n, f); };
+    paises.forEach(f => { porCodigo.set(f.cod, f); if (f.iso3 && !porCodigo.has(f.iso3)) porCodigo.set(f.iso3, f); });
+    paises.forEach(f => {
+      ['NAME_ES', 'NAME', 'NAME_LONG', 'ADMIN', 'NAME_EN', 'BRK_NAME', 'GEOUNIT', 'FORMAL_ES', 'FORMAL_EN', 'NAME_SORT'].forEach(k => { const v = prop(f.props, k); if (v) poner(v, f); });
+      [f.cod, f.iso3, f.iso2].forEach(v => v && poner(v, f));
+      if (dn && /^[A-Z]{2}$/.test(f.iso2)) { try { poner(dn.of(f.iso2), f); } catch (e) {} }
+    });
+  }
+  function buscarPais(txt) {
+    const n = normNombre(txt);
+    if (!n) return null;
+    for (const c of ALIAS[n] || []) if (porCodigo.get(c)) return porCodigo.get(c);
+    return indice.get(n) || null;
+  }
+  function buscarRegion(txt) {
+    let r = REGIONES[normNombre(txt)];
+    if (typeof r === 'string') r = REGIONES[r];
+    return r || null;
+  }
+  // Gaza, Cisjordania…: el trozo del país donde cae su punto de referencia, como si fuera un país más
+  const cacheSub = new Map();
+  function buscarSubzona(txt) {
+    let z = SUBZONAS[normNombre(txt)];
+    if (typeof z === 'string') z = SUBZONAS[z];
+    const f = z && z.cods.map(c => porCodigo.get(c)).find(Boolean);
+    if (!f) return null;
+    const k = f.cod + ':' + z.ref.join(',');
+    if (cacheSub.has(k)) return cacheSub.get(k);
+    const dist = pt => { const b = bbAnillo(pt[0]); return Math.hypot(Math.max(b.x0 - z.ref[0], 0, z.ref[0] - b.x1), Math.max(b.y0 - z.ref[1], 0, z.ref[1] - b.y1)); };
+    const dmin = Math.min(...f.partes.map(dist)), partes = f.partes.filter(pt => dist(pt) <= dmin + 0.05), bb = unirBB(partes.map(pt => bbAnillo(pt[0])));
+    const sub = { cod: k, partes, principales: partes, bb, cap: casquete(bb), km2: kmCuadrados(partes),
+      ll: z.rotulo ? z.rotulo.ll : geo.geoCentroid({ type: 'MultiPolygon', coordinates: partes }), alinear: z.rotulo ? z.rotulo.alinear : null };
+    cacheSub.set(k, sub);
+    return sub;
+  }
+  // Qué se destaca, qué nombres se escriben y qué puntos hay que encuadrar en un capítulo
+  function resolverLugar(cap) {
+    const g = { paises: [], etiquetas: [], puntos: [] };
+    // etiqueta: false (o "") quita los nombres; una lista los cambia por orden (cada uno, un texto o {texto, lat, lon, alinear})
+    const e0 = cap.etiqueta;
+    const sinNombres = e0 === false || e0 === null || (typeof e0 === 'string' && !e0.trim()) || (Array.isArray(e0) && !e0.length);
+    const manual = sinNombres || e0 === undefined ? null : lista(e0).flatMap(x => typeof x === 'string' ? x.split(/[,;]/).map(s => s.trim()).filter(Boolean) : [x]);
+    const anadirPais = (f, texto) => {
+      if (!f || g.paises.includes(f)) return;
+      g.paises.push(f);
+      g.etiquetas.push({ texto, ll: f.ll, factor: f.km2 < 30000 ? 0.86 : 1, alinear: f.alinear || null });
+      f.principales.forEach(pt => { const r = pt[0], paso = Math.max(1, Math.floor(r.length / 160)); for (let k = 0; k < r.length; k += paso) g.puntos.push(r[k]); });
+    };
+    const anadirRegion = r => {
+      paises.filter(f => (r.continente && f.continente === r.continente) || (r.iso && (r.iso.includes(f.cod) || r.iso.includes(f.iso3)))).forEach(f => { if (!g.paises.includes(f)) g.paises.push(f); });
+      g.etiquetas.push({ texto: r.nombre, ll: r.ll, factor: 1.15 });
+      const [o, s, e, n] = r.caja;
+      for (let x = o; x <= e; x += 2.5) g.puntos.push([x, s], [x, n]);
+      for (let y = s; y <= n; y += 2.5) g.puntos.push([o, y], [e, y]);
+    };
+    const entero = typeof cap.lugarCrudo === 'string' ? cap.lugarCrudo.trim() : '';
+    const probar = txt => {
+      const z = buscarSubzona(txt); if (z) { anadirPais(z, txt); return true; }
+      const r = buscarRegion(txt); if (r) { anadirRegion(r); return true; }
+      const f = buscarPais(txt); if (f) { anadirPais(f, txt); return true; }
+      return false;
+    };
+    if (!(entero && probar(entero))) {
+      piezasLugar(cap.lugarCrudo).forEach(pz => {
+        if (probar(pz)) return;
+        const sub = pz.split(/\s+(?:y|e)\s+/i);                 // «Hungría y Serbia»; pero «Bosnia y Herzegovina» ya ha entrado entera
+        if (sub.length > 1 && sub.every(s => buscarSubzona(s) || buscarPais(s) || buscarRegion(s))) sub.forEach(probar);
+        else console.warn(`[${ID}] No encuentro el lugar «${pz}» (${cap.nombreCap}). Prueba con otro nombre del país o añade centro y zoom.`);
+      });
+    }
+    if (sinNombres) g.etiquetas = [];
+    else if (manual) g.etiquetas = manual.map((m, k) => {
+      const base = g.etiquetas[k] || { factor: 1 };
+      if (typeof m === 'string') return Object.assign({}, base, { texto: m });
+      if (!m || typeof m !== 'object') return null;
+      const lat = +campo(m, 'lat', 'latitud'), lon = +campo(m, 'lon', 'lng', 'longitud');
+      return Object.assign({}, base, { texto: String(campo(m, 'texto', 'nombre') || base.texto || ''), ll: isFinite(lat) && isFinite(lon) ? [lon, lat] : base.ll,
+        alinear: campo(m, 'alinear') || base.alinear || null });
+    }).filter(e => e && e.texto && e.ll).concat(g.etiquetas.slice(manual.length));
+    return g;
+  }
+  // Cada territorio del JSON de gobiernos, con su contorno y el color de su bloque actual; los nombres del mapa, en gris oscuro
+  function aplicarGobiernos(cap) {
+    cap.colores = null; cap.marcados = [];
+    if (!cap.gob || !cap.geo) return;
+    const colorear = cap.gob.colorear;
+    if (colorear) cap.colores = new Map();
+    // si el capítulo dice qué lugares salen («lugar»), del JSON de gobiernos solo se pintan esos; si no, todos los que traiga
+    const soloLugar = cap.geo.paises.length > 0, fuera = [];
+    cap.gob.territorios.forEach(t => {
+      let f = porCodigo.get(t.id) || null;
+      if (!f && !t.id.includes('-')) f = porCodigo.get(t.iso3) || null;     // una región (DE-SN) nunca se cambia por su país entero
+      t.zona = null;
+      if (!f) { console.warn(`[${ID}] No encuentro el contorno de «${t.nombre}» (${t.id}) para colorearlo. Si es una región, añádela en «geometrias».`); return; }
+      if (soloLugar && !cap.geo.paises.includes(f)) { fuera.push(t.nombre); return; }
+      t.zona = f;
+      // con colores: el del bloque de su gobierno, y contorno negro los que cambian; sin colores, todos iguales, con contorno negro
+      if (colorear) { cap.colores.set(f, colorBloque(t.ahora.bloque)); if (t.marcar) cap.marcados.push(f); } else cap.marcados.push(f);
+      if (!cap.geo.paises.includes(f)) cap.geo.paises.push(f);
+    });
+    if (fuera.length) console.info(`[${ID}] ${cap.nombreCap}: no están en «lugar» y no salen en el mapa: ${fuera.join(', ')}`);
+    if (soloLugar && cap.gob.territorios.length && !cap.gob.territorios.some(t => t.zona))
+      console.warn(`[${ID}] ${cap.nombreCap}: ningún territorio de su JSON de gobiernos está en «lugar». ¿Es el JSON que toca?`);
+    if (colorear) cap.geo.etiquetas.forEach(e => { e.color = '#1a1a1a'; });
+    ponerListaSR(cap);
+  }
+  // Países que nombra un texto (por su nombre, de cuatro letras o más: «de» o «es» son también códigos de país), el más largo primero
+  function paisesEnTexto(textos) {
+    const d = document.createElement('div');
+    d.innerHTML = textos.map(limpiarHtml).join(' ');
+    const pal = d.textContent.split(/[\s,.;:()«»"“”¿?¡!]+/).filter(Boolean), nombres = [];
+    for (let i = 0; i < pal.length;) {
+      let n = Math.min(6, pal.length - i);
+      for (; n >= 1; n--) {
+        const frase = pal.slice(i, i + n).join(' ');
+        if (normNombre(frase).replace(/\s/g, '').length >= 4 && (buscarSubzona(frase) || buscarPais(frase))) { nombres.push(frase); break; }
+      }
+      i += Math.max(1, n);
+    }
+    return nombres;
+  }
+  // País en el que cae un punto (o, si cae en el mar junto a la costa, el más cercano de los que tienen cerca su caja)
+  function paisDe(ll) {
+    let mejor = null, dmin = Infinity;
+    for (const f of paises) {
+      const b = f.bb;
+      if (!b || ll[0] < b.x0 - 0.6 || ll[0] > b.x1 + 0.6 || ll[1] < b.y0 - 0.6 || ll[1] > b.y1 + 0.6) continue;
+      if (dentroZona(ll, f)) return f;
+      const d = Math.hypot(Math.max(b.x0 - ll[0], 0, ll[0] - b.x1), Math.max(b.y0 - ll[1], 0, ll[1] - b.y1));
+      if (d < dmin) { dmin = d; mejor = f; }
+    }
+    return mejor;
+  }
+  function puntosDeIntro() {
+    const zonas = [], anadir = z => { if (z && z.ll && !zonas.includes(z)) zonas.push(z); };
+    const nombres = intro.lugarCrudo != null && piezasLugar(intro.lugarCrudo).length ? piezasLugar(intro.lugarCrudo) : paisesEnTexto(intro.textos);
+    nombres.forEach(n => anadir(buscarSubzona(n) || buscarPais(n)));
+    piezasLugar(intro.anadir).forEach(n => { const z = buscarSubzona(n) || buscarPais(n); if (z) anadir(z); else console.warn(`[${ID}] Intro: no encuentro «${n}» para ponerle un punto.`); });
+    if (intro.conManifestaciones) capitulos.forEach(cap => cap.calor.forEach(pt => anadir(paisDe(pt.ll))));
+    if (intro.conCambios) capitulos.forEach(cap => { if (cap.gob) cap.gob.territorios.forEach(t => { if (t.marcar && t.zona) anadir(t.zona); }); });
+    // uno por sitio: si dos caen casi encima (Israel y Gaza), se queda el primero
+    const lista = [];
+    zonas.forEach(z => { if (!lista.some(q => geo.geoDistance(q.ll, z.ll) < INTRO_JUNTOS)) lista.push({ ll: z.ll, t0: null, nombre: z.nombre || z.cod }); });
+    return lista;
+  }
+  function resolverTodos() {
+    capitulos.forEach(cap => { cap.geo = resolverLugar(cap); aplicarGobiernos(cap); cap.obj = null; cap.zona = null; });
+    if (intro) { puntosIntro.lista = puntosDeIntro(); intro.obj = null; intro.zona = null; }
+    if (capActual != null && (capActual >= 0 || (capActual === -1 && intro))) irACapitulo(capActual, false);
+  }
+
+  function cargarGeo() {
+    aviso.textContent = 'Cargando el mapa…';
+    fetchConTiempo(URL_PAISES, 40000).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => { prepararPaises(d); aviso.textContent = ''; if (capitulos.length) resolverTodos(); pedirFotograma(); })
+      .catch(e => { fallos.paises = true; aviso.textContent = 'No se ha podido cargar el mapa'; console.warn(`[${ID}] Países:`, e.message); });
+    fetchConTiempo(URL_FRONTERAS, 40000).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => {
+        const lineas = [];
+        (d.features || (d.geometries || []).map(g => ({ properties: {}, geometry: g }))).forEach(f => {
+          const g = f.geometry, disputa = typeof (f.properties || {}).Style === 'string';
+          if (!g) return;
+          const ls = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : g.type === 'Polygon' ? g.coordinates
+            : g.type === 'MultiPolygon' ? [].concat(...g.coordinates) : [];
+          ls.forEach(c => { if (c.length > 1) { const bb = bbAnillo(c); lineas.push({ c, bb, cap: casquete(bb), disputa }); } });
+        });
+        fronteras = lineas; pedirFotograma();
+      })
+      .catch(e => console.warn(`[${ID}] Fronteras (se dibujan con los contornos):`, e.message));
+  }
+
+  /* ---------- Proyección y encuadre ---------- */
+  const proyeccion = (c, s, fx, fy) => geo.geoOrthographic().rotate([-c[0], -c[1]]).clipAngle(90).scale(s).translate([fx, fy]).precision(0.5);
+  function vistaGlobo() {
+    const s = (lateral ? 0.42 : 0.44) * Math.min(W, H);
+    return { c: [cam.c[0], 16], s, fx: W / 2, fy: H / 2 };
+  }
+  // Hueco del mapa que dejan libre el título y los textos del capítulo
+  function zonaLibre(cap) {
+    if (lateral) return { x0: colX + colW + 26, x1: W - 26, y0: 34, y1: H - 30 };
+    let res = 0;
+    cap.tarjetas.forEach(t => { res = Math.max(res, t.offsetHeight); });
+    const y0 = cap.sinCabecera ? cabY + 8 : cabY + altoCab + 8 + (cap.gob ? altoLeyenda(cap) + 8 : 0);
+    let y1 = H - zonaY1 - res - 10;
+    if (y1 - y0 < H * 0.3) y1 = Math.min(H - 16, y0 + H * 0.3);
+    return { x0: 12, x1: W - 12, y0, y1 };
+  }
+  function altoLeyenda(cap) {
+    const antes = leyenda.innerHTML;
+    pintarLeyenda(cap);
+    const h = leyenda.offsetHeight;
+    leyenda.innerHTML = antes;
+    return h;
+  }
+  function objetivoDe(cap) {
+    if (cap.obj) return cap.obj;
+    return (cap.obj = encuadrar(cap, cap.zona || (cap.zona = zonaLibre(cap))));
+  }
+  function encuadrar(cap, z) {
+    const fx = (z.x0 + z.x1) / 2, fy = (z.y0 + z.y1) / 2, aw = Math.max(60, z.x1 - z.x0), ah = Math.max(60, z.y1 - z.y0);
+    // como mucho, el globo entero; como poco, unos 5 grados en el lado corto (alrededor de un país pequeño se ve dónde está)
+    const sGlobo = 0.46 * Math.min(aw, ah), sMax = Math.min(aw, ah) * AIRE / (5 * Math.PI / 180);
+    const pts = cap.geo ? cap.geo.puntos : [];
+    let c = cap.centro || (pts.length ? geo.geoCentroid({ type: 'MultiPoint', coordinates: pts }) : null), s = sGlobo;
+    if (!c) return { c: [cam.c[0], 16], s: sGlobo, fx, fy };
+    if (pts.length) {
+      for (let it = 0; it < 3; it++) {
+        const p = proyeccion(c, 1, 0, 0);
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        pts.forEach(q => {
+          if (geo.geoDistance(q, c) > 1.5) return;
+          const v = p(q); if (!v) return;
+          x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]);
+        });
+        if (!isFinite(x0)) break;
+        s = Math.min(x1 > x0 ? aw * AIRE / (x1 - x0) : Infinity, y1 > y0 ? ah * AIRE / (y1 - y0) : Infinity);
+        if (cap.centro) break;
+        const cc = p.invert([(x0 + x1) / 2, (y0 + y1) / 2]);
+        if (cc && isFinite(cc[0]) && isFinite(cc[1])) c = cc;
+      }
+    }
+    s = limitar(isFinite(s) ? s : sGlobo, sGlobo, sMax);
+    // si casi se ve el globo entero, entero (que no se corte por un lado por unos píxeles)
+    const sCabe = Math.min(W - fx, fy, H - fy) - 8;
+    if (s > sCabe && s < sCabe * 1.25) s = sCabe;
+    if (cap.zoom != null) s = escalaDeZoom(cap.zoom, c[1]);
+    return { c, s, fx, fy, entero: s >= sCabe * 0.97 };
+  }
+  function objetivoIntro() {
+    if (intro.obj) return Object.assign({}, intro.obj, { c: [cam.c[0], 16] });
+    const z = intro.zona || (intro.zona = zonaLibre(intro));
+    const fx = (z.x0 + z.x1) / 2, fy = (z.y0 + z.y1) / 2;
+    const s = Math.max(60, Math.min(0.46 * Math.min(z.x1 - z.x0, z.y1 - z.y0), Math.min(W - fx, fx, fy, H - fy) - 10));
+    intro.obj = { c: [cam.c[0], 16], s, fx, fy, entero: true };
+    return Object.assign({}, intro.obj);
+  }
+  function objetivoActual() {
+    if (capActual === -1 && intro) return objetivoIntro();
+    if (capActual == null || capActual < 0) return vistaGlobo();
+    return objetivoDe(capitulos[capActual]);
+  }
+
+  /* ---------- Movimientos de cámara ---------- */
+  function volar(destino, o) {
+    o = o || {};
+    const ini = { c: cam.c.slice(), s: cam.s, fx: cam.fx, fy: cam.fy };
+    const d = geo.geoDistance(ini.c, destino.c), base = Math.max(120, Math.min(W, H));
+    const iz = interpolarZoom(base / ini.s, base / destino.s, d), interp = geo.geoInterpolate(ini.c, destino.c);
+    const suelo = Math.min(0.4 * Math.min(W, H), ini.s, destino.s);    // al alejarse, como mucho hasta ver el globo entero
+    const corto = d * Math.max(ini.s, destino.s) < 80 && Math.abs(Math.log(ini.s / destino.s)) < 0.25;
+    const dur = reducido || o.instantaneo ? 0 : o.ms || limitar(iz.duracion * 0.95, corto ? 500 : 1500, 3600);
+    vuelo = {
+      t0: performance.now(), dur,
+      paso(t) {
+        const k = suave(t), z = iz(k), u = isFinite(z.u) ? limitar(z.u, 0, 1) : k;
+        cam.c = d > 1e-6 ? interp(u) : destino.c.slice();
+        cam.s = isFinite(z.w) && z.w > 0 ? Math.max(suelo, base / z.w) : ini.s * Math.pow(destino.s / ini.s, k);
+        if (t >= 1) cam.s = destino.s;
+        cam.fx = ini.fx + (destino.fx - ini.fx) * k; cam.fy = ini.fy + (destino.fy - ini.fy) * k;
+        if (o.alAvanzar) o.alAvanzar(k);
+      },
+      fin: o.alLlegar
+    };
+    if (!dur) { vuelo.paso(1); terminarVuelo(); pedirFotograma(); } else pedirFotograma();
+  }
+  function terminarVuelo() {
+    const f = vuelo && vuelo.fin;
+    vuelo = null;
+    if (f) f();
+  }
+  // Ida a un capítulo (o a la vista del globo entero, antes del primero y al final): se va el título, se apaga el destacado, el globo se
+  // aleja, gira y se acerca al país; al llegar, su nombre, el título y el texto que toque
+  function irACapitulo(ci, instantaneo) {
+    capActual = ci; llegado = false;
+    ocultarContenido(); cabecera.classList.remove('gp-visible'); leyenda.classList.remove('gp-visible'); ponerHover(null);
+    capasRealce.forEach(c => { c.obj = 0; });
+    rotulos.obj = 0; calor.obj = 0; senal.obj = 0; puntosIntro.obj = 0; animZoom = null;
+    cam.s *= zoomDeriva; zoomDeriva = 1; deriva = null; giro = false; inercia = null;
+    const cap = ci >= 0 ? capitulos[ci] : null, conIntro = ci === -1 && !!intro;
+    if (ci >= 0) maxVisto = Math.max(maxVisto, ci); else if (ci === -2) maxVisto = capitulos.length - 1;
+    actualizarIndice();
+    const destino = cap || conIntro ? objetivoActual() : vistaGlobo();
+    let realzado = false, titulado = false;
+    const realzar = () => { realzado = true; if (cap.geo && cap.geo.paises.length) capasRealce.push({ paises: cap.geo.paises, a: 0, obj: 1, colores: cap.colores, marcados: cap.marcados || [], sinContorno: !cap.contorno, excluir: cap.excluir }); };
+    const titular0 = () => { titulado = true; pintarCabecera(cap); cabecera.classList.add('gp-visible'); };
+    volar(destino, {
+      instantaneo,
+      alAvanzar(k) {
+        if (cap && !realzado && k >= 0.55) realzar(); if (cap && !titulado && k >= 0.72) titular0();
+      },
+      alLlegar() {
+        llegado = true;
+        if (conIntro) {
+          puntosIntro.lista.forEach(pt => { pt.t0 = null; }); puntosIntro.ultimo = 0; puntosIntro.obj = 1;
+          mostrarContenido(pasos[actual]);
+        }
+        if (!cap) { giro = true; pedirFotograma(); return; }
+        if (!realzado) realzar();
+        if (!titulado) titular0();
+        rotulos.lista = cap.geo ? cap.geo.etiquetas : []; rotulos.obj = 1;
+        calor.puntos = cap.calor; calor.obj = cap.calor.length ? 1 : 0; calor.t0 = performance.now();
+        senal.lista = cap.senales; senal.obj = cap.senales.length ? 1 : 0; senal.t0 = performance.now();
+        deriva = destino.entero ? null : { t0: performance.now() };
+        if (cap.gob) { pintarLeyenda(cap); if (leyenda.innerHTML) leyenda.classList.add('gp-visible'); }
+        mostrarContenido(pasos[actual]);
+        precargar(ci); precargar(ci + 1);
+        pedirFotograma();
+      }
+    });
+  }
+  // Dentro del mismo capítulo: si el lector ha girado el mapa, vuelve al país sin prisa
+  function recentrar() {
+    if (vuelo || capActual == null || capActual < 0) return;
+    const o = objetivoActual();
+    if (geo.geoDistance(cam.c, o.c) * cam.s * zoomDeriva < 30 && Math.abs(cam.fx - o.fx) + Math.abs(cam.fy - o.fy) < 20 && Math.abs(Math.log(cam.s / o.s)) < 0.04) return;
+    inercia = null;
+    volar({ c: o.c, s: o.s, fx: o.fx, fy: o.fy }, { ms: reducido ? 0 : 850 });
+  }
+
+  /* ---------- Título, textos y galería ---------- */
+  function pintarCabecera(cap) {
+    cabCap.textContent = etiquetaCap(cap);
+    cabTit.textContent = atarTexto(cap.titulo);
+  }
+  function ocultarContenido() {
+    pasos.forEach(p => { if (p.tarjeta) p.tarjeta.classList.remove('gp-visible'); });
+    galeria.classList.remove('gp-visible');
+  }
+  function mostrarContenido(p) {
+    pasos.forEach(q => { if (q.tarjeta) q.tarjeta.classList.toggle('gp-visible', q === p); });
+    const conGaleria = !!p && p.tipo === 'galeria';
+    if (conGaleria) prepararGaleria(p.ci);
+    galeria.classList.toggle('gp-visible', conGaleria);
+  }
+  const colorBloque = b => (BLOQUES[b] || BLOQUES.noclasificado).color;
+  const nombreBloque = b => (BLOQUES[b] || BLOQUES.noclasificado).nombre;
+  const nombrePersona = x => x.nombre + (/funciones|interin/i.test(x.estado) ? ` (${x.estado})` : '');
+  // Popup de un territorio: su nombre y, si ha cambiado, saliente → entrante (con la raya del color de su bloque) y quién hubo entremedias
+  const raya = (txt, b, cls) => `<span class="${cls}" style="--gp-c:${colorBloque(b)}">${esc(txt)}</span>`;
+  // «7 de agosto» (el año solo si no es el del corte); «julio» si el JSON solo da el mes
+  function fechaCorta(f, anioCorte) {
+    const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(String(f || ''));
+    if (!m) return '';
+    const anio = m[1] !== anioCorte ? ` de ${m[1]}` : '';
+    return m[3] ? `el ${+m[3]} de ${MESES[+m[2] - 1]}${anio}` : `${MESES[+m[2] - 1]}${anio}`;
+  }
+  /* Minihemiciclo: un punto por escaño, en filas en semicírculo, repartidos de izquierda a derecha en el orden del JSON. El primer partido,
+     en negro; el segundo, en gris; «Resto» u «Otros», en gris claro (o el «color» que diga el JSON) */
+  function htmlHemiciclo(grupos, partidos) {
+    if (!grupos || !grupos.length) return '';
+    partidos = partidos || {};
+    const grises = ['#1a1a1a', '#8a8a8a', '#b4b4b4', '#9a9a9a'];
+    let k = 0;
+    const gs = grupos.map(g => ({ nombre: g.nombre, n: Math.round(g.n),
+      color: g.color || partidos[g.nombre] || (/^(resto|otros|demas)$/.test(clave(g.nombre)) ? '#d2d2d2' : grises[Math.min(k++, grises.length - 1)]) }));
+    const N = gs.reduce((a, g) => a + g.n, 0);
+    if (!(N > 0)) return '';
+    const filas = Math.max(2, Math.round(Math.sqrt(N / 3.2))), r0 = 0.4;
+    const radios = Array.from({ length: filas }, (_, i) => r0 + (1 - r0) * i / (filas - 1)), suma = radios.reduce((a, b) => a + b, 0);
+    const cuota = radios.map(r => N * r / suma), filaN = cuota.map(Math.floor);
+    cuota.map((c, i) => [c - Math.floor(c), i]).sort((a, b) => b[0] - a[0]).slice(0, N - filaN.reduce((a, b) => a + b, 0)).forEach(([, i]) => { filaN[i]++; });
+    const pts = [];
+    radios.forEach((r, i) => { const m = filaN[i]; for (let j = 0; j < m; j++) pts.push({ th: m === 1 ? Math.PI / 2 : Math.PI * (1 - j / (m - 1)), r }); });
+    pts.sort((a, b) => b.th - a.th || a.r - b.r);
+    const hueco = (1 - r0) / (filas - 1), arco = Math.min(...radios.map((r, i) => filaN[i] > 1 ? Math.PI * r / (filaN[i] - 1) : 9));
+    const rp = (0.43 * Math.min(hueco, arco)).toFixed(4), colores = [];
+    gs.forEach(g => { for (let j = 0; j < g.n; j++) colores.push(g.color); });
+    const puntos = pts.map((q, i) => `<circle cx="${(q.r * Math.cos(q.th)).toFixed(3)}" cy="${(-q.r * Math.sin(q.th)).toFixed(3)}" r="${rp}" fill="${colores[i]}"/>`).join('');
+    return `<div class="gp-pop-hemi"><svg viewBox="-1.05 -1.05 2.1 1.1" aria-hidden="true">${puntos}</svg><ul class="gp-pop-partidos">`
+      + gs.map(g => `<li style="--gp-c:${g.color}">${esc(g.nombre)} <b>${g.n.toLocaleString('es-ES')}</b></li>`).join('') + '</ul></div>';
+  }
+  // Los nombres de partido que aparezcan en el texto, en su color (y en negrita). Primero los más largos: «Fidesz-KDNP» antes que «Fidesz»
+  function colorearPartidos(html, partidos) {
+    const nombres = Object.keys(partidos || {}).sort((a, b) => b.length - a.length);
+    if (!nombres.length) return html;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(${nombres.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'gu');
+    return html.split(/(<[^>]+>)/).map(t => t.charAt(0) === '<' ? t
+      : t.replace(re, m => `<span class="gp-pop-partido" style="--gp-c:${esc(partidos[m])}">${m}</span>`)).join('');
+  }
+  const TIPOS_ELECCION = { parlamentaria: 'las parlamentarias', parlamentarias: 'las parlamentarias', legislativa: 'las legislativas', legislativas: 'las legislativas',
+    presidencial: 'las presidenciales', presidenciales: 'las presidenciales', general: 'las generales', generales: 'las generales', regional: 'las regionales',
+    regionales: 'las regionales', primeravuelta: 'la primera vuelta', segundavuelta: 'la segunda vuelta' };
+  function htmlPopup(t, gob) {
+    const anio = gob.anio || (/(\d{4})$/.exec(gob.hasta || '') || [])[1];
+    const cab = `<p class="gp-pop-pais">${esc(t.nombre)}</p>`;
+    // la nota gris de debajo: la del JSON (formato sencillo) o, con unas elecciones sin relevo, si el gobierno sigue en funciones
+    let nota = t.nota || '';
+    if (t.nota == null && t.eleccion) { const e = t.eleccion; nota = e.enFunciones ? `${t.ahora.nombre} sigue en funciones${e.pendiente ? ' hasta que se forme gobierno' : ''}` : e.posesion ? `Toma posesión ${fechaCorta(e.posesion, anio)}` : ''; }
+    const pieNota = nota ? `<p class="gp-pop-nota">${esc(nota)}</p>` : '';
+    const hemi = htmlHemiciclo(t.escanos, gob.partidos);
+    if (t.popup.length) return cab + hemi + t.popup.map(h => `<p class="gp-pop-texto">${colorearPartidos(limpiarHtml(h), gob.partidos)}</p>`).join('') + pieNota;
+    if (t.eleccion) {
+      const e = t.eleccion, fc = fechaCorta(e.fecha, anio), del = fc ? (fc.startsWith('el ') ? 'del ' + fc.slice(3) : 'de ' + fc) : '';
+      const tipo = TIPOS_ELECCION[clave(e.tipo.replace(/^eleccion(es)?_?/, ''))] || 'las elecciones';
+      return cab + `<p class="gp-pop-gob">${raya(e.nombre, e.bloque, 'gp-gob-ahora')} gana ${tipo}${del ? ' ' + del : ''}`
+        + (e.escanos != null && e.total ? ` <span class="gp-pop-fecha">(${e.escanos.toLocaleString('es-ES')} de ${e.total.toLocaleString('es-ES')} escaños)</span>` : '') + '</p>' + pieNota;
+    }
+    if (!t.cambio) return cab + `<p class="gp-pop-gob">${raya(nombrePersona(t.ahora), t.ahora.bloque, 'gp-gob-ahora')}${t.desde ? `, desde ${esc(t.desde)}` : ''}</p>` + pieNota;
+    const n = t.cadena.length;
+    return cab + `<div class="gp-pop-cadena">` + t.cadena.map((x, i) => {
+      const cuando = i === 0 ? (x.hasta ? `hasta ${fechaCorta(x.hasta, anio)}` : '') : i === n - 1 ? (x.desde ? `desde ${fechaCorta(x.desde, anio)}` : '')
+        : (x.desde && x.hasta ? `del ${fechaCorta(x.desde, anio).replace(/^el /, '')} al ${fechaCorta(x.hasta, anio).replace(/^el /, '')}` : '');
+      return `<p class="gp-pop-paso">${raya(nombrePersona(x), x.bloque, i === n - 1 ? 'gp-gob-ahora' : 'gp-gob-antes')}${cuando ? ` <span class="gp-pop-fecha">(${esc(cuando)})</span>` : ''}</p>`;
+    }).join('') + '</div>' + pieNota;
+  }
+  function ponerListaSR(cap) {
+    if (!cap.listaSR) return;
+    const d = document.createElement('div');
+    cap.listaSR.innerHTML = cap.gob.territorios.filter(t => !cap.geo || t.zona).map(t => {
+      d.innerHTML = htmlPopup(t, cap.gob);
+      const ps = [...d.querySelectorAll('p')].map(x => x.textContent.trim());
+      const esc2 = [...d.querySelectorAll('.gp-pop-partidos li')].map(li => li.textContent.trim()).join(', ');
+      const extra = [cap.gob.colorear && t.ahora.bloque ? nombreBloque(t.ahora.bloque).toLowerCase() : '', cap.gob.colorear && t.marcar ? 'cambio de gobierno' : ''].filter(Boolean).join(', ');
+      return `<li>${esc(ps[0])}: ${esc2 ? esc('Escaños: ' + esc2 + '. ') : ''}${esc(ps.slice(1).join(' '))}${extra ? ` (${esc(extra)})` : ''}</li>`;
+    }).join('');
+  }
+  function pintarLeyenda(cap) {
+    const g = cap.gob;
+    let h = '';
+    if (g.colorear) {
+      const usados = Object.keys(BLOQUES).filter(b => g.territorios.some(t => t.zona && (BLOQUES[t.ahora.bloque] ? t.ahora.bloque : 'noclasificado') === b));
+      if (usados.length) h += (g.tituloColores ? `<span>${esc(g.tituloColores)}:</span>` : '') + usados.map(b => `<span class="gp-ley" style="--gp-c:${colorBloque(b)}">${nombreBloque(b)}</span>`).join('');
+      if (cap.marcados && cap.marcados.length && g.leyenda) h += `<span class="gp-ley-marca">${esc(g.leyenda)}</span>`;
+    }
+    if (g.pista) h += `<span class="gp-ley-pista">${esc(g.pista)}</span>`;
+    leyenda.innerHTML = h;
+  }
+  const gal = { ci: null, i: 0, imgs: [] };
+  function prepararGaleria(ci) {
+    if (gal.ci === ci) return;
+    gal.ci = ci; gal.i = 0;
+    galMarco.innerHTML = '';
+    const fotos = capitulos[ci].fotos;
+    gal.imgs = fotos.map(f => {
+      const im = new Image();
+      im.alt = textoPlano(f.pie); im.decoding = 'async'; im.src = f.url;
+      im.addEventListener('error', () => console.warn(`[${ID}] No carga la foto ${f.url}`), { once: true });
+      galMarco.appendChild(im);
+      return im;
+    });
+    galeria.classList.toggle('gp-una', fotos.length < 2);
+    verFoto(0);
+  }
+  function verFoto(k) {
+    const n = gal.imgs.length;
+    if (!n) return;
+    gal.i = ((k % n) + n) % n;
+    gal.imgs.forEach((im, j) => im.classList.toggle('gp-on', j === gal.i));
+    const f = capitulos[gal.ci].fotos[gal.i];
+    galTexto.innerHTML = limpiarHtml(f.pie) + (f.credito ? ` <span class="gp-gal-credito">${esc(f.credito)}</span>` : '');
+    atarFinal(galTexto);
+    galCuenta.textContent = `${gal.i + 1} / ${n}`;
+  }
+  function ajustarGaleria() {
+    if (!W) return;
+    const disponible = lateral ? H - (cabY + altoCab + 18) - 28 : H * 0.78;
+    const resto = galIn.offsetHeight - galMarco.offsetHeight;
+    const ancho = galMarco.clientWidth || colW - 28;
+    galMarco.style.height = Math.round(Math.max(120, Math.min(ancho * 2 / 3, disponible - resto))) + 'px';
+  }
+  function precargar(ci) { const cap = capitulos[ci]; if (cap) cap.fotos.forEach(f => { const im = new Image(); im.src = f.url; }); }
+  galeria.addEventListener('click', e => { const b = e.target.closest('.gp-gal-btn'); if (b) verFoto(gal.i + (+b.dataset.d)); });
+  galeria.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { verFoto(gal.i - 1); e.preventDefault(); } else if (e.key === 'ArrowRight') { verFoto(gal.i + 1); e.preventDefault(); } });
+  let desliz = null;    // deslizar la foto a un lado
+  galMarco.addEventListener('pointerdown', e => { desliz = { x: e.clientX, y: e.clientY }; });
+  galMarco.addEventListener('pointerup', e => {
+    if (!desliz) return;
+    const dx = e.clientX - desliz.x, dy = e.clientY - desliz.y;
+    desliz = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) verFoto(gal.i + (dx < 0 ? 1 : -1));
+  });
+  galMarco.addEventListener('pointercancel', () => { desliz = null; });
+
+  /* ---------- Llamadas a notas del pie: la nota se ve al pasar por encima (o al tocar la llamada) ---------- */
+  const notasPie = {};
+  let globo = null, globoDe = null, globoFijo = false;
+  function prepararNotas() {
+    pie.querySelectorAll('p').forEach(p => {
+      const sup = p.querySelector('sup');
+      if (!sup || p.firstElementChild !== sup) return;
+      const n = sup.textContent.trim(), texto = p.textContent.replace(sup.textContent, '').replace(/\s+/g, ' ').trim();
+      if (n && texto) notasPie[n] = texto;
+    });
+    raiz.querySelectorAll('.gp-entradilla sup, .gp-tarjeta sup').forEach(s => { if (notasPie[s.textContent.trim()]) s.classList.add('gp-llamada'); });
+  }
+  function verNota(s) {
+    const texto = notasPie[s.textContent.trim()];
+    if (!texto) return;
+    if (!globo) { globo = document.createElement('p'); globo.className = 'gp-globo'; globo.setAttribute('aria-hidden', 'true'); raiz.appendChild(globo); }
+    globo.textContent = atarTexto(texto);
+    globoDe = s;
+    const R = raiz.getBoundingClientRect(), r = s.getBoundingClientRect();
+    globo.style.left = '0px'; globo.style.top = '0px';
+    const w = globo.offsetWidth, h = globo.offsetHeight;
+    const L = Math.max(8, Math.min(R.width - w - 8, r.left - R.left + r.width / 2 - w / 2));
+    const T = r.top - h - 10 >= 0 ? r.top - R.top - h - 10 : r.bottom - R.top + 10;
+    globo.style.left = L.toFixed(1) + 'px'; globo.style.top = T.toFixed(1) + 'px';
+    globo.classList.add('gp-visible');
+  }
+  function ocultarNota() { if (globo) globo.classList.remove('gp-visible'); globoDe = null; globoFijo = false; }
+  const llamadaDe = e => e.target && e.target.closest ? e.target.closest('.gp-llamada') : null;
+  raiz.addEventListener('mouseover', e => { const s = llamadaDe(e); if (s && s !== globoDe) { globoFijo = false; verNota(s); } });
+  raiz.addEventListener('mouseout', e => { const s = llamadaDe(e); if (s && !globoFijo && !s.contains(e.relatedTarget)) ocultarNota(); });
+  raiz.addEventListener('click', e => {
+    const s = llamadaDe(e);
+    if (!s) { if (globoFijo) ocultarNota(); return; }
+    e.preventDefault();
+    if (globoDe === s && globoFijo) ocultarNota(); else { verNota(s); globoFijo = true; }
+  });
+  raiz.addEventListener('keydown', e => { if (e.key === 'Escape') ocultarNota(); });
+
+  /* ---------- Dibujo del globo ---------- */
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const mezclar = (a, b, t) => { const x = rgb(a), y = rgb(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`; };
+  function anguloVisible(s) {
+    const d = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(q => Math.hypot(q[0] - cam.fx, q[1] - cam.fy))) / s;
+    return d >= 1 ? Math.PI / 2 : Math.asin(d);
+  }
+  const seVe = (cq, ang) => cq.r >= 3 || geo.geoDistance(cam.c, cq.c) - cq.r < ang + 0.03;
+  const poligono = (f, tol) => ({ type: 'MultiPolygon', coordinates: partesLOD(f, tol) });
+  // «excluir»: el trozo de la línea en disputa que cae en la caja (el más largo que va de sur a norte, con sus continuaciones) y, al este,
+  // un polígono que lo cierra. Hace falta la capa de fronteras: hasta que llega, no se recorta
+  const cacheExcl = {};
+  function exclusion(nombre) {
+    const k = normNombre(nombre);
+    let def = EXCLUSIONES[k];
+    if (typeof def === 'string') def = EXCLUSIONES[def];
+    if (!def) { if (!cacheExcl[k]) { cacheExcl[k] = 'no'; console.warn(`[${ID}] «excluir»: no sé recortar «${nombre}».`); } return null; }
+    if (cacheExcl[k]) return cacheExcl[k] === 'no' ? null : cacheExcl[k];
+    if (!fronteras) return null;
+    const [o, s, e, n] = def.caja, dentro = q => q[0] >= o && q[0] <= e && q[1] >= s && q[1] <= n, trozos = [];
+    fronteras.forEach(l => {
+      if (!l.disputa || l.bb.x1 < o || l.bb.x0 > e || l.bb.y1 < s || l.bb.y0 > n) return;
+      let t = [];
+      l.c.forEach(q => { if (dentro(q)) t.push(q); else { if (t.length > 1) trozos.push(t); t = []; } });
+      if (t.length > 1) trozos.push(t);
+    });
+    const norteSur = t => { const b = bbAnillo(t); return b.y1 - b.y0 > b.x1 - b.x0; };
+    const largo = t => t.reduce((a, q, i) => i ? a + Math.hypot(q[0] - t[i - 1][0], q[1] - t[i - 1][1]) : 0, 0);
+    const candidatos = trozos.filter(norteSur).map(t => t[0][1] > t[t.length - 1][1] ? t.slice().reverse() : t.slice());
+    if (!candidatos.length) { cacheExcl[k] = 'no'; console.warn(`[${ID}] «excluir»: la capa de fronteras no trae línea en disputa para «${nombre}».`); return null; }
+    candidatos.sort((a, b) => largo(b) - largo(a));
+    let linea = candidatos.shift();
+    for (let seguir = true; seguir;) {                   // continuaciones pegadas por arriba o por abajo
+      seguir = false;
+      for (let i = 0; i < candidatos.length; i++) {
+        const t = candidatos[i], ini = linea[0], fin = linea[linea.length - 1];
+        if (Math.hypot(t[0][0] - fin[0], t[0][1] - fin[1]) < 0.03) { linea = linea.concat(t); candidatos.splice(i, 1); seguir = true; break; }
+        if (Math.hypot(t[t.length - 1][0] - ini[0], t[t.length - 1][1] - ini[1]) < 0.03) { linea = t.concat(linea); candidatos.splice(i, 1); seguir = true; break; }
+      }
+    }
+    const S = linea[0], N = linea[linea.length - 1], anillo = linea.concat([[N[0], N[1] + 0.2], [e + 1, N[1] + 0.2], [e + 1, S[1] - 0.2], [S[0], S[1] - 0.2], S.slice()]);
+    if (geo.geoArea({ type: 'Polygon', coordinates: [anillo] }) > 2 * Math.PI) anillo.reverse();
+    cacheExcl[k] = { recorte: { type: 'Polygon', coordinates: [anillo] }, paises: def.cods.map(c => porCodigo.get(c)).filter(Boolean) };
+    return cacheExcl[k];
+  }
+  // Lo destacado, agrupado por color (todo del color de la tierra o, con gobiernos, cada territorio del de su bloque)
+  function gruposDe(cr) {
+    if (cr.grupos) return cr.grupos;
+    const m = new Map();
+    cr.paises.forEach(f => { const c = (cr.colores && cr.colores.get(f)) || COLORES.tierra; if (!m.has(c)) m.set(c, []); m.get(c).push(f); });
+    return (cr.grupos = [...m].map(([color, paises]) => ({ color, paises })).sort((a, b) => (a.color === COLORES.tierra ? -1 : 0) - (b.color === COLORES.tierra ? -1 : 0)));
+  }
+  function dibujar() {
+    if (!W || !H) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const s = cam.s * zoomDeriva, p = proyeccion(cam.c, s, cam.fx, cam.fy), ruta = geo.geoPath(p, ctx);
+    ctx.beginPath(); ruta(ESFERA); ctx.fillStyle = COLORES.mar; ctx.fill();
+    if (paises) {
+      const tol = tolDetalle(s), ang = anguloVisible(s), vis = paises.filter(f => seVe(f.cap, ang));
+      const g = capasRealce.reduce((m, c) => Math.max(m, c.a), 0);
+      ctx.lineJoin = 'round';
+      // tierra: con un país destacado, el resto en gris
+      ctx.beginPath(); vis.forEach(f => ruta(poligono(f, tol)));
+      ctx.fillStyle = mezclar(COLORES.tierra, COLORES.gris, g); ctx.fill();
+      const tierraFondo = mezclar(COLORES.tierra, COLORES.gris, g);
+      capasRealce.forEach(cr => {
+        if (cr.a < 0.004) return;
+        ctx.globalAlpha = cr.a;
+        gruposDe(cr).forEach(gr => { ctx.beginPath(); gr.paises.forEach(f => { if (seVe(f.cap, ang)) ruta(poligono(f, tol)); }); ctx.fillStyle = gr.color; ctx.fill(); });
+        ctx.globalAlpha = 1;
+        // lo excluido (el Golán), otra vez del color de la tierra no destacada
+        (cr.excluir || []).forEach(nom => {
+          const x = exclusion(nom);
+          if (!x) return;
+          ctx.save(); ctx.beginPath(); ruta(x.recorte); ctx.clip();
+          ctx.beginPath(); x.paises.forEach(f => ruta(poligono(f, tol))); ctx.fillStyle = tierraFondo; ctx.fill();
+          ctx.restore();
+        });
+      });
+      // fronteras (si no han llegado, los contornos de los países)
+      ctx.strokeStyle = COLORES.borde; ctx.lineWidth = 0.7;
+      if (fronteras) {
+        const normales = [], disputa = [];
+        fronteras.forEach(l => { if (seVe(l.cap, ang)) (l.disputa ? disputa : normales).push(lineaLOD(l, tol)); });
+        ctx.beginPath(); ruta({ type: 'MultiLineString', coordinates: normales }); ctx.stroke();
+        if (disputa.length) { ctx.setLineDash([3, 2]); ctx.beginPath(); ruta({ type: 'MultiLineString', coordinates: disputa }); ctx.stroke(); ctx.setLineDash([]); }
+      } else { ctx.lineWidth = 0.5; ctx.beginPath(); vis.forEach(f => ruta(poligono(f, tol))); ctx.stroke(); }
+      // contorno de lo destacado
+      capasRealce.forEach(cr => {
+        if (cr.a < 0.004 || cr.sinContorno) return;          // «contorno»: false, solo las líneas de la capa de fronteras
+        ctx.globalAlpha = cr.a;
+        gruposDe(cr).forEach(gr => {
+          ctx.beginPath(); gr.paises.forEach(f => { if (seVe(f.cap, ang)) ruta(poligono(f, tol)); });
+          const tierra = gr.color === COLORES.tierra;
+          ctx.strokeStyle = tierra ? COLORES.contorno : 'rgba(255,255,255,0.9)'; ctx.lineWidth = tierra ? 1 : 0.9; ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+      });
+      // los que han cambiado de gobierno, con contorno negro
+      capasRealce.forEach(cr => {
+        if (cr.a < 0.004 || !cr.marcados || !cr.marcados.length) return;
+        ctx.globalAlpha = cr.a; ctx.beginPath();
+        cr.marcados.forEach(f => { if (seVe(f.cap, ang)) ruta(poligono(f, tol)); });
+        ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
+      });
+      // el territorio bajo el ratón (o tocado), con un contorno negro más grueso
+      if (resalte.a > 0.004 && resalte.paises.length) {
+        ctx.globalAlpha = resalte.a; ctx.beginPath();
+        resalte.paises.forEach(f => { if (seVe(f.cap, ang)) ruta(poligono(f, tol)); });
+        ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.8; ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    if (calor.a > 0.004 && calor.puntos.length) dibujarPuntos(p);
+    if (puntosIntro.a > 0.004 && puntosIntro.lista.length) dibujarPuntosIntro(p);
+    ctx.beginPath(); ruta(ESFERA); ctx.strokeStyle = COLORES.borde; ctx.lineWidth = 0.8; ctx.stroke();
+    if (rotulos.a > 0.004 && rotulos.lista.length) dibujarRotulos(p, s);
+    if (senal.a > 0.004 && senal.lista.length) dibujarSenales(p);
+    const [zMin, zMax] = limitesZoom();
+    if (btnMas.disabled !== s >= zMax * 0.995) btnMas.disabled = s >= zMax * 0.995;
+    if (btnMenos.disabled !== s <= zMin * 1.005) btnMenos.disabled = s <= zMin * 1.005;
+  }
+  /* «señalar»: un círculo de radio-km alrededor del punto, que se dibuja como a mano, y su nombre al lado (con una rayita) */
+  function circuloGeo(ll, r, n) {
+    const l0 = ll[0] * Math.PI / 180, f0 = ll[1] * Math.PI / 180, pts = [];
+    for (let k = 0; k <= n; k++) {
+      const b = 2 * Math.PI * k / n;
+      const f = Math.asin(Math.sin(f0) * Math.cos(r) + Math.cos(f0) * Math.sin(r) * Math.cos(b));
+      const l = l0 + Math.atan2(Math.sin(b) * Math.sin(r) * Math.cos(f0), Math.cos(r) - Math.sin(f0) * Math.sin(f));
+      pts.push([l * 180 / Math.PI, f * 180 / Math.PI]);
+    }
+    return pts;
+  }
+  function dibujarSenales(p) {
+    const ahora = performance.now(), k = reducido ? 1 : limitar((ahora - senal.t0) / SENAL_MS, 0, 1);
+    const kt = reducido ? 1 : limitar((ahora - senal.t0 - SENAL_MS * 0.75) / 350, 0, 1);
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    senal.lista.forEach(a => {
+      if (geo.geoDistance(a.ll, cam.c) > Math.PI / 2 - 0.05) return;
+      const N = 96, pts = circuloGeo(a.ll, a.km / 6371, N).map(q => p(q));
+      if (pts.some(q => !q || !isFinite(q[0]) || !isFinite(q[1]))) return;
+      const m = Math.max(1, Math.round(N * salida(k)));
+      const trazar = (color, ancho) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i <= m; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.strokeStyle = color; ctx.lineWidth = ancho; ctx.stroke(); };
+      ctx.globalAlpha = senal.a;
+      trazar('rgba(255,255,255,0.85)', 4.5); trazar('#1a1a1a', 1.8);
+      if (a.punto) { const c = p(a.ll); if (c) { ctx.beginPath(); ctx.arc(c[0], c[1], 3, 0, 2 * Math.PI); ctx.fillStyle = '#1a1a1a'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.stroke(); } }
+      if (!a.texto || kt <= 0) return;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      pts.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, tam = lateral ? 15 : 14, largo = lateral ? 20 : 14, lh = tam * 1.25;
+      ctx.font = `700 ${tam}px Roboto, Arial, sans-serif`;
+      let lineas = [a.texto];
+      if (ctx.measureText(a.texto).width > Math.max(150, W * 0.36) && a.texto.includes(' ')) {      // en dos líneas, lo más parejas posible
+        const pal = a.texto.split(' ');
+        let mejor = null;
+        for (let i = 1; i < pal.length; i++) { const ls = [pal.slice(0, i).join(' '), pal.slice(i).join(' ')], w = Math.max(...ls.map(l => ctx.measureText(l).width)); if (!mejor || w < mejor.w) mejor = { w, ls }; }
+        lineas = mejor.ls;
+      }
+      const w = Math.max(...lineas.map(l => ctx.measureText(l).width)), h = lh * lineas.length;
+      let lado = a.lado;
+      if (lado === 'derecha' && x1 + largo + 5 + w > W - 6) lado = 'izquierda'; else if (lado === 'izquierda' && x0 - largo - 5 - w < 6) lado = 'derecha';
+      let ax, ay, bx, by, tx, ty, alin;
+      if (lado === 'abajo') { ax = cx; ay = y1; bx = cx; by = y1 + largo; tx = cx; ty = by + 3 + lh / 2; alin = 'center'; }
+      else if (lado === 'arriba') { ax = cx; ay = y0; bx = cx; by = y0 - largo; tx = cx; ty = by - 3 - h + lh / 2; alin = 'center'; }
+      else if (lado === 'izquierda') { ax = x0; ay = cy; bx = x0 - largo; by = cy; tx = bx - 5; ty = cy - h / 2 + lh / 2; alin = 'right'; }
+      else { ax = x1; ay = cy; bx = x1 + largo; by = cy; tx = bx + 5; ty = cy - h / 2 + lh / 2; alin = 'left'; }
+      if (alin === 'center') tx = limitar(tx, w / 2 + 6, W - w / 2 - 6);
+      ctx.globalAlpha = senal.a * kt;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.textAlign = alin; ctx.textBaseline = 'middle';
+      lineas.forEach((l, i) => {
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 3.5; ctx.strokeText(l, tx, ty + i * lh);
+        ctx.fillStyle = '#1a1a1a'; ctx.fillText(l, tx, ty + i * lh);
+      });
+    });
+    ctx.restore();
+  }
+  /* Puntos (puntos-calor): círculos azules pequeños con un filo blanco que los separa; donde se juntan, se superponen y se ve más azul.
+     Aparecen uno a uno, en orden al azar, con un pop (crecen un poco más de la cuenta y vuelven) */
+  const pop = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  function dibujarPuntos(p) {
+    const ahora = performance.now(), R = (lateral ? PUNTOS.radio : PUNTOS.radioMovil) * Math.sqrt(zoomDeriva);
+    ctx.save();
+    ctx.globalAlpha = calor.a; ctx.fillStyle = PUNTOS.color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9;
+    calor.puntos.forEach(pt => {
+      if (geo.geoDistance(pt.ll, cam.c) > Math.PI / 2 - 0.02) return;
+      const k = reducido ? 1 : Math.min(1, (ahora - (calor.t0 || 0) - pt.retraso) / POP_MS);
+      if (k <= 0) return;
+      const q = p(pt.ll);
+      if (!q || q[0] < -10 || q[1] < -10 || q[0] > W + 10 || q[1] > H + 10) return;
+      ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(0.2, R * Math.sqrt(pt.peso || 1) * (reducido ? 1 : pop(k))), 0, 2 * Math.PI);
+      ctx.globalAlpha = calor.a * 0.82; ctx.fill();
+      ctx.globalAlpha = calor.a; ctx.stroke();
+    });
+    ctx.restore();
+  }
+  // Puntos rojos de la intro: cada uno sale (con un pop, uno detrás de otro) la primera vez que el globo lo pone de frente
+  function dibujarPuntosIntro(p) {
+    const ahora = performance.now(), R = lateral ? PUNTOS_INTRO.radio : PUNTOS_INTRO.radioMovil;
+    ctx.save();
+    ctx.fillStyle = PUNTOS_INTRO.color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+    puntosIntro.lista.forEach(pt => {
+      const d = geo.geoDistance(pt.ll, cam.c);
+      if (pt.t0 == null) {
+        if (!puntosIntro.obj || d > INTRO_FRENTE) return;
+        pt.t0 = Math.max(ahora, puntosIntro.ultimo + INTRO_PASO); puntosIntro.ultimo = pt.t0;
+      }
+      if (d > Math.PI / 2 - 0.03) return;
+      const k = reducido ? 1 : limitar((ahora - pt.t0) / POP_MS, 0, 1);
+      if (k <= 0) return;
+      const q = p(pt.ll);
+      if (!q || !isFinite(q[0])) return;
+      ctx.globalAlpha = puntosIntro.a;
+      ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(0.2, R * (reducido ? 1 : pop(k))), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  // Nombres de lo destacado: en mayúsculas, espaciados y en el rojo apagado de los mapas de Europa Press, con un halo blanco
+  function anchoEspaciado(t, esp) { let w = 0; for (const ch of t) w += ctx.measureText(ch).width; return w + esp * Math.max(0, [...t].length - 1); }
+  function escribirEspaciado(t, xc, y, esp, tam, color) {
+    const letras = [...t], anchos = letras.map(ch => ctx.measureText(ch).width);
+    let x = xc - (anchos.reduce((a, b) => a + b, 0) + esp * (letras.length - 1)) / 2;
+    const xs = anchos.map(w => { const x0 = x; x += w + esp; return x0; });
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = Math.max(2.4, tam * 0.2);
+    letras.forEach((ch, i) => ctx.strokeText(ch, xs[i], y));
+    ctx.fillStyle = color || COLORES.nombre;
+    letras.forEach((ch, i) => ctx.fillText(ch, xs[i], y));
+  }
+  function dibujarRotulos(p) {
+    const base = lateral ? 17 : 14, ocupado = [];
+    ctx.save();
+    ctx.globalAlpha = rotulos.a; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    rotulos.lista.forEach(r => {
+      if (geo.geoDistance(r.ll, cam.c) > Math.PI / 2 - 0.08) return;
+      const q = p(r.ll);
+      if (!q || !isFinite(q[0])) return;
+      const tam = Math.round(base * (r.factor || 1)), esp = 0.3 * tam;
+      ctx.font = `400 ${tam}px Merriweather, Georgia, serif`;
+      const texto = String(r.texto).toLocaleUpperCase('es');
+      let lineas = [texto];
+      if (anchoEspaciado(texto, esp) > Math.min(9 * tam * 1.3, W * 0.6) && texto.includes(' ')) {   // en dos líneas, lo más parejas posible
+        const pal = texto.split(' ');
+        let mejor = null;
+        for (let i = 1; i < pal.length; i++) {
+          const ls = [pal.slice(0, i).join(' '), pal.slice(i).join(' ')], w = Math.max(...ls.map(l => anchoEspaciado(l, esp)));
+          if (!mejor || w < mejor.w) mejor = { w, ls };
+        }
+        lineas = mejor.ls;
+      }
+      const w = Math.max(...lineas.map(l => anchoEspaciado(l, esp))), lh = tam * 1.3, h = lh * lineas.length;
+      const x0 = r.alinear === 'der' ? q[0] - 6 - w / 2 : r.alinear === 'izq' ? q[0] + 6 + w / 2 : q[0];
+      const x = limitar(x0, w / 2 + 6, W - w / 2 - 6);
+      let caja = null;
+      for (const dy of [0, h + 6, -(h + 6), 2 * (h + 6)]) {
+        const c = { x0: x - w / 2 - 4, x1: x + w / 2 + 4, y0: q[1] + dy - h / 2 - 3, y1: q[1] + dy + h / 2 + 3 };
+        if (!ocupado.some(o => o.x0 <= c.x1 && c.x0 <= o.x1 && o.y0 <= c.y1 && c.y0 <= o.y1)) { caja = c; break; }
+      }
+      if (!caja) return;
+      ocupado.push(caja);
+      lineas.forEach((l, k) => escribirEspaciado(l, x, caja.y0 + 3 + lh * (k + 0.5), esp, tam, r.color));
+    });
+    ctx.restore();
+  }
+
+  /* ---------- Bucle de animación: solo corre mientras algo se mueve y la escena se ve ---------- */
+  let corriendo = false, tAnt = 0;
+  function pedirFotograma() {
+    if (corriendo) return;
+    if (!visible) { dibujar(); return; }
+    corriendo = true; tAnt = performance.now();
+    requestAnimationFrame(fotograma);
+  }
+  function fotograma(ahora) {
+    const dt = Math.min(64, Math.max(0, ahora - tAnt));
+    tAnt = ahora;
+    let sigue = false;
+    if (vuelo) {
+      const t = vuelo.dur ? Math.min(1, (ahora - vuelo.t0) / vuelo.dur) : 1;
+      vuelo.paso(t);
+      if (t >= 1) terminarVuelo(); else sigue = true;
+    }
+    if (inercia && !arrastre && !vuelo) {
+      cam.c = [cam.c[0] - inercia.vx * dt, limitar(cam.c[1] + inercia.vy * dt, -80, 80)];
+      const f = Math.pow(0.94, dt / 16);
+      inercia.vx *= f; inercia.vy *= f;
+      if (Math.hypot(inercia.vx, inercia.vy) * cam.s * zoomDeriva * Math.PI / 180 < 0.02) inercia = null; else sigue = true;
+    }
+    if (giro && !arrastre && !vuelo && !inercia && !reducido) { cam.c = [cam.c[0] - GIRO * dt / 1000, cam.c[1]]; sigue = true; }
+    if (animZoom) {
+      const k = animZoom.dur ? Math.min(1, (ahora - animZoom.t0) / animZoom.dur) : 1, e = salida(k);
+      zoomEn(Math.exp(animZoom.lf * (e - animZoom.hecho)), animZoom.x, animZoom.y);
+      animZoom.hecho = e;
+      if (k < 1) sigue = true; else animZoom = null;
+    }
+    if (deriva && !vuelo && !reducido) {
+      const k = Math.min(1, (ahora - deriva.t0) / DERIVA_MS);
+      zoomDeriva = 1 + DERIVA * salida(k);
+      if (k < 1) sigue = true;
+    }
+    const v = reducido ? 1 : dt / 420;
+    capasRealce.forEach(c => { const n = acercar(c.a, c.obj, v); if (n !== c.a) { c.a = n; sigue = true; } });
+    for (let i = capasRealce.length - 1; i >= 0; i--) if (!capasRealce[i].obj && !capasRealce[i].a) capasRealce.splice(i, 1);
+    const ra = acercar(resalte.a, resalte.obj, reducido ? 1 : dt / 300);
+    if (ra !== resalte.a) { resalte.a = ra; sigue = true; }
+    if (calor.obj && calor.puntos.length && !reducido && ahora - (calor.t0 || 0) < calor.puntos.length * POP_PASO + POP_MS + 50) sigue = true;   // los pops
+    const ca = acercar(calor.a, calor.obj, reducido ? 1 : dt / (calor.obj ? 250 : 250));
+    if (ca !== calor.a) { calor.a = ca; sigue = true; }
+    if (senal.obj && senal.lista.length && !reducido && ahora - senal.t0 < SENAL_MS + 400) sigue = true;     // el círculo, dibujándose
+    if (puntosIntro.obj && !reducido && puntosIntro.lista.some(pt => pt.t0 == null || ahora - pt.t0 < POP_MS + 50)) sigue = true;   // los pops de la intro
+    const pia = acercar(puntosIntro.a, puntosIntro.obj, reducido ? 1 : dt / 250);
+    if (pia !== puntosIntro.a) { puntosIntro.a = pia; sigue = true; }
+    const sa = acercar(senal.a, senal.obj, reducido ? 1 : dt / (senal.obj ? 250 : 200));
+    if (sa !== senal.a) { senal.a = sa; sigue = true; }
+    const r = acercar(rotulos.a, rotulos.obj, reducido ? 1 : dt / (rotulos.obj ? 450 : 200));
+    if (r !== rotulos.a) { rotulos.a = r; sigue = true; }
+    dibujar();
+    if (sigue && visible) requestAnimationFrame(fotograma); else corriendo = false;
+  }
+
+  /* ---------- Gobiernos: el territorio que hay bajo el ratón (o el dedo), con su popup y un contorno negro ---------- */
+  function dentroAnillo(q, r) {
+    let dentro = false;
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+      if (((yi > q[1]) !== (yj > q[1])) && (q[0] < (xj - xi) * (q[1] - yi) / (yj - yi) + xi)) dentro = !dentro;
+    }
+    return dentro;
+  }
+  const dentroZona = (q, z) => q[0] >= z.bb.x0 && q[0] <= z.bb.x1 && q[1] >= z.bb.y0 && q[1] <= z.bb.y1
+    && z.partes.some(pt => dentroAnillo(q, pt[0]) && !pt.slice(1).some(h => dentroAnillo(q, h)));
+  function territorioEn(x, y) {
+    const cap = capActual != null && capActual >= 0 ? capitulos[capActual] : null;
+    if (!cap || !cap.gob || !llegado || vuelo) return null;
+    const ll = proyeccion(cam.c, cam.s * zoomDeriva, cam.fx, cam.fy).invert([x, y]);
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1]) || geo.geoDistance(ll, cam.c) > Math.PI / 2 - 0.01) return null;
+    return cap.gob.territorios.find(t => t.zona && dentroZona(ll, t.zona)) || null;
+  }
+  let terrHover = null;
+  function ponerHover(t, x, y) {
+    if (t !== terrHover) {
+      terrHover = t;
+      lienzo.classList.toggle('gp-sobre', !!t);
+      if (t) { popup.innerHTML = htmlPopup(t, capitulos[capActual].gob); resalte.paises = [t.zona]; resalte.obj = 1; } else resalte.obj = 0;
+      // sin líneas ladronas en los párrafos del popup
+      if (t) popup.querySelectorAll('.gp-pop-texto, .gp-pop-nota, .gp-pop-gob').forEach(el => sinLadrona(el, 0.3));
+      popup.classList.toggle('gp-visible', !!t);
+      pedirFotograma();
+    }
+    if (!t) return;
+    const w = popup.offsetWidth, h = popup.offsetHeight;
+    let L = x + 16, T = y + 16;
+    if (L + w > W - 8) L = x - 16 - w;
+    if (T + h > H - 8) T = y - 16 - h;
+    popup.style.transform = `translate(${limitar(L, 8, Math.max(8, W - w - 8)).toFixed(0)}px, ${limitar(T, 8, Math.max(8, H - h - 8)).toFixed(0)}px)`;
+  }
+  let hoverPendiente = null;
+  const mirarHover = e => {
+    const r = lienzo.getBoundingClientRect();
+    hoverPendiente = [e.clientX - r.left, e.clientY - r.top];
+    requestAnimationFrame(() => { if (!hoverPendiente) return; const [x, y] = hoverPendiente; hoverPendiente = null; ponerHover(territorioEn(x, y), x, y); });
+  };
+  lienzo.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !arrastre) { hoverPendiente = null; ponerHover(null); } });
+
+  /* ---------- Arrastrar el globo (con el ratón, en cualquier dirección; con el dedo, de lado: arriba y abajo es el scroll) ---------- */
+  lienzo.addEventListener('pointerdown', e => {
+    if (e.button || pellizco) return;
+    arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY, c0: cam.c.slice(), tactil: e.pointerType !== 'mouse', movido: false, hist: [] };
+    inercia = null;
+  });
+  lienzo.addEventListener('pointermove', e => {
+    if (pellizco) return;
+    if (!arrastre) { if (e.pointerType === 'mouse') mirarHover(e); return; }
+    if (e.pointerId !== arrastre.id) return;
+    const dx = e.clientX - arrastre.x, dy = arrastre.tactil ? 0 : e.clientY - arrastre.y;
+    if (!arrastre.movido) {
+      if (Math.hypot(dx, dy) < 4) return;
+      arrastre.movido = true;
+      try { lienzo.setPointerCapture(e.pointerId); } catch (er) {}
+      lienzo.classList.add('gp-agarrado');
+      ponerHover(null);
+      if (vuelo) terminarVuelo();                       // si el lector agarra el globo en pleno viaje, se queda donde está
+    }
+    const k = 180 / Math.PI / (cam.s * zoomDeriva);
+    cam.c = [arrastre.c0[0] - dx * k, limitar(arrastre.c0[1] + dy * k, -80, 80)];
+    arrastre.hist.push({ t: performance.now(), c: cam.c.slice() });
+    if (arrastre.hist.length > 6) arrastre.hist.shift();
+    pedirFotograma();
+  });
+  const soltar = e => {
+    if (!arrastre || (e && e.pointerId !== arrastre.id)) return;
+    const a = arrastre;
+    arrastre = null;
+    lienzo.classList.remove('gp-agarrado');
+    // un toque (o un clic) sin arrastrar: el popup del territorio tocado; fuera de ellos, se cierra
+    if (!a.movido && e && e.type === 'pointerup') { const r = lienzo.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; ponerHover(territorioEn(x, y), x, y); }
+    if (a.movido && a.hist.length > 1 && !reducido) {
+      const h0 = a.hist[0], h1 = a.hist[a.hist.length - 1], t = h1.t - h0.t;
+      if (t > 0 && performance.now() - h1.t < 80) inercia = { vx: (h0.c[0] - h1.c[0]) / t, vy: (h1.c[1] - h0.c[1]) / t };
+    }
+    pedirFotograma();
+  };
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+  lienzo.addEventListener('lostpointercapture', soltar);
+
+  /* ---------- Zoom: botones + y −, Ctrl (o ⌘) + rueda, pellizco en el panel táctil y dos dedos en la pantalla. La rueda sola sigue siendo
+     el scroll de la página. Como al girar el globo, en el paso siguiente el mapa vuelve a su encuadre ---------- */
+  function limitesZoom() { const m = Math.max(1, Math.min(W, H)); return [0.32 * m, m / (ZOOM_MAX_GRADOS * Math.PI / 180)]; }
+  // multiplica la escala por f dejando quieto el punto (x, y) del mapa
+  function zoomEn(f, x, y) {
+    if (!W || !isFinite(f) || f <= 0) return;
+    if (vuelo) terminarVuelo();
+    if (deriva || zoomDeriva !== 1) { cam.s *= zoomDeriva; zoomDeriva = 1; deriva = null; }
+    inercia = null;
+    const [zMin, zMax] = limitesZoom(), s0 = cam.s, s1 = limitar(s0 * f, zMin, zMax);
+    if (Math.abs(s1 - s0) < 1e-6) return;
+    const ll = proyeccion(cam.c, s0, cam.fx, cam.fy).invert([x, y]);
+    cam.s = s1;
+    if (ll && isFinite(ll[0]) && isFinite(ll[1]) && geo.geoDistance(ll, cam.c) < Math.PI / 2 - 0.05) {
+      for (let it = 0; it < 4; it++) {
+        const pr = proyeccion(cam.c, s1, cam.fx, cam.fy), q = pr(ll);
+        if (!q || !isFinite(q[0])) break;
+        const dx = q[0] - x, dy = q[1] - y;
+        if (Math.abs(dx) + Math.abs(dy) < 0.3) break;
+        const c = pr.invert([cam.fx + dx, cam.fy + dy]);
+        if (!c || !isFinite(c[0]) || !isFinite(c[1])) break;
+        cam.c = [c[0], limitar(c[1], -80, 80)];
+      }
+    }
+    ponerHover(null);
+    pedirFotograma();
+  }
+  function zoomBoton(dir) {
+    if (animZoom) zoomEn(Math.exp(animZoom.lf * (1 - animZoom.hecho)), animZoom.x, animZoom.y);
+    animZoom = { t0: performance.now(), dur: reducido ? 0 : 320, lf: dir * Math.log(ZOOM_PASO), hecho: 0, x: cam.fx, y: cam.fy };
+    pedirFotograma();
+  }
+  cajaZoom.addEventListener('click', e => { const b = e.target.closest('.gp-zoom-btn'); if (b && !b.disabled) zoomBoton(+b.dataset.z); });
+  lienzo.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;             // sin Ctrl/⌘, la rueda mueve la página
+    e.preventDefault();
+    const r = lienzo.getBoundingClientRect(), d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    zoomEn(Math.exp(-limitar(d, -100, 100) * 0.005), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  // Safari en Mac: el pellizco del panel táctil llega como «gesture»
+  let gesto = 1;
+  lienzo.addEventListener('gesturestart', e => { e.preventDefault(); gesto = e.scale || 1; });
+  lienzo.addEventListener('gesturechange', e => {
+    e.preventDefault();
+    if (pellizco || !e.scale) return;
+    const r = lienzo.getBoundingClientRect();
+    zoomEn(e.scale / gesto, e.clientX - r.left, e.clientY - r.top); gesto = e.scale;
+  });
+  lienzo.addEventListener('gestureend', e => e.preventDefault());
+  // con dos dedos: acercar o alejar y mover el mapa en cualquier dirección (con uno, de lado; arriba y abajo es el scroll)
+  const medioDe = (t, r) => [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top];
+  const distDe = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  lienzo.addEventListener('touchstart', e => {
+    if (e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    const r = lienzo.getBoundingClientRect();
+    pellizco = { d: distDe(e.touches), m: medioDe(e.touches, r) };
+    if (arrastre) { arrastre = null; lienzo.classList.remove('gp-agarrado'); }
+    if (vuelo) terminarVuelo();
+    ponerHover(null);
+  }, { passive: false });
+  lienzo.addEventListener('touchmove', e => {
+    if (!pellizco || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    const r = lienzo.getBoundingClientRect(), m = medioDe(e.touches, r), d = distDe(e.touches);
+    const k = 180 / Math.PI / (cam.s * zoomDeriva);
+    cam.c = [cam.c[0] - (m[0] - pellizco.m[0]) * k, limitar(cam.c[1] + (m[1] - pellizco.m[1]) * k, -80, 80)];
+    if (pellizco.d > 0) zoomEn(d / pellizco.d, m[0], m[1]);
+    pellizco.d = d; pellizco.m = m;
+    pedirFotograma();
+  }, { passive: false });
+  const finPellizco = e => { if (pellizco && e.touches.length < 2) pellizco = null; };
+  lienzo.addEventListener('touchend', finPellizco);
+  lienzo.addEventListener('touchcancel', finPellizco);
+
+  /* ---------- Índice plegado: se salta a cualquier capítulo; los ya vistos, en negro, y el actual, en negrita ---------- */
+  function pintarIndice() {
+    listaIndice.innerHTML = capitulos.map((cap, ci) => `<li><button type="button" class="gp-indice-item" data-ci="${ci}">${esc(prefijoCap(cap))} ${esc(cap.titulo || cap.textoLugar)}</button></li>`).join('');
+    actualizarIndice();
+  }
+  function actualizarIndice() {
+    indice2.hidden = !capitulos.length;
+    if (indice2.hidden) abrirIndice(false);
+    listaIndice.querySelectorAll('.gp-indice-item').forEach(b => {
+      const ci = +b.dataset.ci;
+      b.classList.toggle('gp-futuro', ci > maxVisto);
+      if (ci === capActual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+  }
+  function abrirIndice(abrir) {
+    listaIndice.hidden = !abrir;
+    btnIndice.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (abrir) ponerHover(null);
+  }
+  btnIndice.addEventListener('click', () => abrirIndice(listaIndice.hidden));
+  listaIndice.addEventListener('click', e => {
+    const b = e.target.closest('.gp-indice-item');
+    if (!b) return;
+    abrirIndice(false);
+    const p = pasos.find(q => q.tipo === 'titulo' && q.ci === +b.dataset.ci);
+    if (!p) return;
+    // de golpe hasta su título (con scroll suave se pasaría por todos los capítulos de en medio)
+    const se = document.scrollingElement || document.documentElement;
+    window.scrollTo(0, Math.max(0, se.scrollTop + p.el.getBoundingClientRect().top - disparo + 4));
+    pedir();
+  });
+  document.addEventListener('click', e => { if (!listaIndice.hidden && !indice2.contains(e.target)) abrirIndice(false); });
+  raiz.addEventListener('keydown', e => { if (e.key === 'Escape' && !listaIndice.hidden) { abrirIndice(false); btnIndice.focus(); } });
+
+  /* ---------- Paso activo ---------- */
+  let primera = true;    // la primera vez (también al recargar a mitad de página), sin viaje
+  function activar(i) {
+    i = Math.max(0, i);
+    if (i === actual || !pasos[i]) return;
+    actual = i;
+    const p = pasos[i];
+    if (p.ci !== capActual) irACapitulo(p.ci, primera);
+    else if (llegado) { mostrarContenido(p); recentrar(); }
+    primera = false;
+  }
+  // El activo es el último paso cuyo borde de arriba ha pasado la línea de disparo. Se mira en cada fotograma de scroll: aunque se baje de
+  // golpe o se recargue a mitad, sale el que toca
+  let pendiente = false;
+  function calcular() {
+    pendiente = false;
+    avisarArriba();
+    if (!pasos.length || !W) return;
+    const r = scrolly.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.bottom < -vh || r.top > 2 * vh) return;
+    let i = -1;
+    for (let k = 0; k < pasos.length; k++) { if (pasos[k].el.getBoundingClientRect().top <= disparo) i = k; else break; }
+    activar(i);
+    if (barra && pasos.length > 2) {
+      const t0 = pasos[1].el.getBoundingClientRect().top, tN = pasos[pasos.length - 1].el.getBoundingClientRect().top;
+      const p = tN > t0 ? limitar((disparo - t0) / (tN - t0), 0, 1) : 0;
+      barra.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
+  }
+  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(calcular); } };
+
+  /* ---------- Medidas ---------- */
+  // Alto del título más largo: los textos van siempre debajo, a la misma altura, sea cual sea el título
+  function medirCabecera() {
+    const a = cabCap.textContent, b = cabTit.textContent;
+    let max = 0;
+    capitulos.forEach(c => { pintarCabecera(c); max = Math.max(max, cabecera.offsetHeight); });
+    cabCap.textContent = a; cabTit.textContent = b;
+    return max || 70;
+  }
+  function medir(forzar) {
+    const w = escena.clientWidth, h = escena.clientHeight;
+    if (!w || !h) return;                       // oculto (por ejemplo, dentro de una pestaña cerrada)
+    if (titular.textContent) equilibrarBloque(titular);
+    const clave0 = `${w}|${h}`;
+    if (clave0 === claveMedida && !forzar) { calcular(); return; }
+    claveMedida = clave0; W = w; H = h;
+    lateral = W >= ANCHO_LATERAL && W / H >= 1.05;
+    raiz.classList.toggle('gp-lateral', lateral);
+    raiz.classList.toggle('gp-apilado', !lateral);
+    raiz.classList.toggle('gp-xl', lateral && W >= ANCHO_XL);
+    colX = lateral ? (W >= ANCHO_XL ? 48 : 32) : 14;
+    colW = lateral ? Math.round(limitar(W * 0.34, 300, 440)) : W - 28;
+    cabY = lateral ? 30 : 14;
+    zonaY1 = lateral ? 28 : 14;
+    raiz.style.setProperty('--gp-col-x', colX + 'px');
+    raiz.style.setProperty('--gp-col-w', colW + 'px');
+    raiz.style.setProperty('--gp-cab-y', cabY + 'px');
+    altoCab = capitulos.length ? medirCabecera() : 70;
+    raiz.style.setProperty('--gp-zona-y0', (cabY + altoCab + (lateral ? 18 : 10)) + 'px');
+    raiz.style.setProperty('--gp-zona-y1', zonaY1 + 'px');
+    raiz.style.setProperty('--gp-tarjeta-max', lateral ? '100%' : Math.round(H * 0.56) + 'px');
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+    // última línea de la entradilla (al menos el 40% del ancho) y de cada texto (al menos el 30%)
+    if (entradilla.textContent) sinLadrona(entradilla, 0.4);
+    capitulos.concat(intro ? [intro] : []).forEach(cap => cap.tarjetas.forEach(t => t.querySelectorAll('p').forEach(p => sinLadrona(p, 0.3))));
+    ajustarGaleria();
+    capitulos.forEach(cap => { cap.zona = null; cap.obj = null; });
+    if (intro) { intro.zona = null; intro.obj = null; }
+    disparo = (parseFloat(getComputedStyle(escena).top) || 0) + H * DISPARO;
+    // la cámara, al encuadre que toque, sin animación (si está viajando, el viaje sigue a su destino)
+    if (!vuelo) { const o = objetivoActual(); cam.c = o.c.slice(); cam.s = o.s; cam.fx = o.fx; cam.fy = o.fy; }
+    else if (!cam.fx) { cam.fx = W / 2; cam.fy = H / 2; }
+    calcular();
+    pedirFotograma();
+  }
+  let medidaPendiente = false, medidaForzada = false;
+  function pedirMedida(forzar) {
+    medidaForzada = medidaForzada || forzar === true;
+    if (medidaPendiente) return;
+    medidaPendiente = true;
+    requestAnimationFrame(() => { medidaPendiente = false; const f = medidaForzada; medidaForzada = false; medir(f); });
+  }
+
+  /* ---------- Entrada: titular (opacidad) y, después, lo demás ---------- */
+  function prepararEntrada() {
+    if (reducido || !('IntersectionObserver' in window) || raiz.getBoundingClientRect().top < -40) return;   // ya se había pasado
+    raiz.classList.add('gp-entrada');
+    let hecho = false;
+    const entrar = () => {
+      if (hecho) return;
+      hecho = true; o1.disconnect(); o2.disconnect();
+      requestAnimationFrame(() => {
+        raiz.classList.add('gp-entra');
+        setTimeout(() => raiz.classList.remove('gp-entrada', 'gp-entra'), 2300);
+      });
+    };
+    const o1 = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) entrar(); }, { threshold: 0.6 });
+    const o2 = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) entrar(); }, { rootMargin: '0px 0px -50% 0px' });
+    o1.observe(titular.textContent ? titular : raiz); o2.observe(scrolly);
+  }
+
+  /* ---------- Avisos para la web anfitriona ---------- */
+  // position: sticky deja de funcionar si algún contenedor tiene overflow distinto de visible
+  for (let e = raiz.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+    const o = getComputedStyle(e);
+    if (/auto|scroll|hidden/.test(o.overflowX + ' ' + o.overflowY)) {
+      console.warn(`[${ID}] Un contenedor de la página tiene overflow ${o.overflowX} ${o.overflowY}: así el globo no se queda fijo al hacer scroll.`, e);
+      break;
+    }
+  }
+  /* ---------- Si la web corta el gráfico por los lados, se mide una vez lo que queda fuera y se añade como margen ---------- */
+  if ('IntersectionObserver' in window) {
+    const corte = new IntersectionObserver(es => {
+      const e = es[es.length - 1];
+      if (!e.isIntersecting || e.intersectionRect.width < 100) return;
+      corte.disconnect();
+      const izq = Math.round(Math.max(0, e.intersectionRect.left - e.boundingClientRect.left));
+      const der = Math.round(Math.max(0, e.boundingClientRect.right - e.intersectionRect.right));
+      if ((!izq && !der) || izq > 120 || der > 120) return;
+      raiz.style.paddingLeft = izq + 'px'; raiz.style.paddingRight = der + 'px';
+      pedirMedida(true);
+    }, { threshold: [0, 0.01, 0.1, 0.25, 0.5, 0.75, 1] });
+    corte.observe(raiz);
+    // el globo solo se anima mientras se ve
+    new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) pedirFotograma(); }, { rootMargin: '100px 0px' }).observe(escena);
+  }
+
+  /* ---------- Inicio ---------- */
+  // Para depurar desde la consola: con data-depurar en el div raíz, el estado queda en document.getElementById(ID)._gp
+  if (raiz.hasAttribute('data-depurar')) raiz._gp = { cam, get capitulos() { return capitulos; }, get paises() { return paises; }, objetivoDe, proyeccion, partesLOD, tolDetalle, dibujar, geo, intro: () => intro, paisesEnTexto, puntosIntro };
+  cam.fx = (escena.clientWidth || 600) / 2; cam.fy = (escena.clientHeight || 600) / 2;
+  cargarGeo();
+  cargarDatos().then(cargarEnlazados).then(construir).catch(errorDatos).finally(() => { listo = true; pedirMedida(true); });
+  medir(true);
+  document.addEventListener('scroll', () => { pedir(); if (globoDe) ocultarNota(); }, { capture: true, passive: true });   // también si la página hace scroll dentro de un contenedor
+  window.addEventListener('resize', () => pedirMedida());
+  window.addEventListener('load', () => pedirMedida(true));
+  if ('ResizeObserver' in window) {
+    let previo = '';
+    new ResizeObserver(() => { const k = escena.clientWidth + 'x' + escena.clientHeight; if (k !== previo) { previo = k; pedirMedida(); } }).observe(escena);
+  }
+  if (document.fonts) {
+    document.fonts.ready.then(() => pedirMedida(true));
+    if (document.fonts.load) document.fonts.load('400 16px Merriweather').then(pedirFotograma).catch(() => {});
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => pedirMedida(true));
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+else iniciar();
+})();
+</script>
+    </div>
+    <!-- ======================= …HASTA AQUÍ ======================= -->
+</body>
+
+</html>

@@ -1,0 +1,168 @@
+{
+  "colorear": true,
+  "titulo_colores": "Gobierno en diciembre de 2026",
+  "anio": 2026,
+  "leyenda": "Cambio de gobierno en 2026",
+  "pista": "Pulsa en un país para ver más",
+  "territorios": [
+    {
+      "nombre": "Argentina",
+      "id": "ARG",
+      "gobernantes": [
+        { "nombre": "Javier Milei", "bloque": "derecha", "desde": "2023-12-10" }
+      ]
+    },
+    {
+      "nombre": "Bolivia",
+      "id": "BOL",
+      "gobernantes": [
+        { "nombre": "Rodrigo Paz Pereira", "bloque": "derecha", "desde": "2025-11-08" }
+      ]
+    },
+    {
+      "nombre": "Brasil",
+      "id": "BRA",
+      "gobernantes": [
+        { "nombre": "Luiz Inácio Lula da Silva", "bloque": "izquierda", "desde": "2023-01-01" }
+      ],
+      "nota": "Reelegido el 25 de octubre; nuevo mandato desde el 5 de enero de 2027"
+    },
+    {
+      "nombre": "Chile",
+      "id": "CHL",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Gabriel Boric", "bloque": "izquierda", "hasta": "2026-03-11" },
+        { "nombre": "José Antonio Kast", "bloque": "derecha", "desde": "2026-03-11" }
+      ]
+    },
+    {
+      "nombre": "Colombia",
+      "id": "COL",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Gustavo Petro", "bloque": "izquierda", "hasta": "2026-08-07" },
+        { "nombre": "Abelardo de la Espriella", "bloque": "derecha", "desde": "2026-08-07" }
+      ]
+    },
+    {
+      "nombre": "Costa Rica",
+      "id": "CRI",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Rodrigo Chaves Robles", "bloque": "derecha", "hasta": "2026-05-08" },
+        { "nombre": "Laura Fernández Delgado", "bloque": "derecha", "desde": "2026-05-08" }
+      ]
+    },
+    {
+      "nombre": "Cuba",
+      "id": "CUB",
+      "gobernantes": [
+        { "nombre": "Miguel Díaz-Canel", "bloque": "izquierda", "desde": "2018-04-19" }
+      ]
+    },
+    {
+      "nombre": "Ecuador",
+      "id": "ECU",
+      "gobernantes": [
+        { "nombre": "Daniel Noboa", "bloque": "derecha", "desde": "2023-11-23" }
+      ]
+    },
+    {
+      "nombre": "El Salvador",
+      "id": "SLV",
+      "gobernantes": [
+        { "nombre": "Nayib Bukele", "bloque": "derecha", "desde": "2019-06-01" }
+      ]
+    },
+    {
+      "nombre": "Guatemala",
+      "id": "GTM",
+      "gobernantes": [
+        { "nombre": "Bernardo Arévalo", "bloque": "izquierda", "desde": "2024-01-15" }
+      ]
+    },
+    {
+      "nombre": "Haití",
+      "id": "HTI",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Laurent Saint-Cyr y Alix Didier Fils-Aimé", "bloque": "transicion", "hasta": "2026-02-07" },
+        { "nombre": "Alix Didier Fils-Aimé", "bloque": "transicion", "desde": "2026-02-07" }
+      ]
+    },
+    {
+      "nombre": "Honduras",
+      "id": "HND",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Xiomara Castro", "bloque": "izquierda", "hasta": "2026-01-27" },
+        { "nombre": "Nasry Asfura", "bloque": "derecha", "desde": "2026-01-27" }
+      ]
+    },
+    {
+      "nombre": "México",
+      "id": "MEX",
+      "gobernantes": [
+        { "nombre": "Claudia Sheinbaum", "bloque": "izquierda", "desde": "2024-10-01" }
+      ]
+    },
+    {
+      "nombre": "Nicaragua",
+      "id": "NIC",
+      "gobernantes": [
+        { "nombre": "Daniel Ortega", "bloque": "izquierda", "desde": "2007-01-10" }
+      ],
+      "nota": "Comparte la presidencia con Rosario Murillo desde febrero de 2025"
+    },
+    {
+      "nombre": "Panamá",
+      "id": "PAN",
+      "gobernantes": [
+        { "nombre": "José Raúl Mulino", "bloque": "derecha", "desde": "2024-07-01" }
+      ]
+    },
+    {
+      "nombre": "Paraguay",
+      "id": "PRY",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Santiago Peña", "bloque": "derecha", "hasta": "2026-11-06" },
+        { "nombre": "Pedro Alliana", "bloque": "derecha", "desde": "2026-11-06" }
+      ]
+    },
+    {
+      "nombre": "Perú",
+      "id": "PER",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "José Jerí", "bloque": "derecha", "hasta": "2026-02-18" },
+        { "nombre": "José María Balcázar", "bloque": "izquierda", "desde": "2026-02-18", "hasta": "2026-07-28" },
+        { "nombre": "Keiko Fujimori", "bloque": "derecha", "desde": "2026-07-28" }
+      ]
+    },
+    {
+      "nombre": "República Dominicana",
+      "id": "DOM",
+      "gobernantes": [
+        { "nombre": "Luis Abinader", "bloque": "centro", "desde": "2020-08-16" }
+      ]
+    },
+    {
+      "nombre": "Uruguay",
+      "id": "URY",
+      "gobernantes": [
+        { "nombre": "Yamandú Orsi", "bloque": "izquierda", "desde": "2025-03-01" }
+      ]
+    },
+    {
+      "nombre": "Venezuela",
+      "id": "VEN",
+      "marcar": true,
+      "gobernantes": [
+        { "nombre": "Nicolás Maduro", "bloque": "izquierda", "hasta": "2026-01-05" },
+        { "nombre": "Delcy Rodríguez", "bloque": "izquierda", "desde": "2026-01-05" }
+      ]
+    }
+  ]
+}

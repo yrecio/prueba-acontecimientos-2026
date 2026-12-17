@@ -1,0 +1,41 @@
+{
+  "colorear": false,
+  "pista": "Pulsa en un país para ver más",
+  "colores_partidos": {
+    "TISZA": "#1f4f9a",
+    "Fidesz-KDNP": "#f28c00",
+    "Fidesz": "#f28c00",
+    "AfD": "#009ee0",
+    "Lista Estudiantil": "#a60830"
+  },
+  "territorios": [
+    {
+      "nombre": "Hungría",
+      "id": "HUN",
+      "escanos": [
+        { "partido": "TISZA", "escanos": 141 },
+        { "partido": "Fidesz-KDNP", "escanos": 52 },
+        { "partido": "Resto", "escanos": 6 }
+      ],
+      "texto": "<strong>Péter Magyar</strong> (TISZA) ganó las elecciones celebradas el 12 de abril. Desde el 9 de mayo es primer ministro, relevando a <strong>Viktor Orbán</strong> (Fidesz), que llevaba <strong>16 años</strong> en el poder."
+    },
+    {
+      "nombre": "Sajonia-Anhalt (Alemania)",
+      "id": "DE-ST",
+      "escanos": [
+        { "partido": "AfD", "escanos": 39 },
+        { "partido": "Resto", "escanos": 44 }
+      ],
+      "texto": "AfD ganó las elecciones regionales celebradas el 6 de septiembre. Su candidato, <strong>Ulrich Siegmund</strong>, llegó al poder el 8 de diciembre y es el primer ultraderechista al frente de un estado federado de Alemania desde <strong>1945</strong>."
+    },
+    {
+      "nombre": "Serbia",
+      "id": "SRB",
+      "escanos": [
+        { "partido": "Lista Estudiantil", "escanos": 140 },
+        { "partido": "Resto", "escanos": 110 }
+      ],
+      "texto": "La Lista Estudiantil ganó las elecciones parlamentarias celebradas el 25 de octubre. Su candidato, <strong>Aleksandar Čupić</strong>, preside el Parlamento desde el 19 de noviembre. Mientras, el país sigue bajo el gobierno de <strong>Đuro Macut</strong> (independiente), primer ministro en funciones."
+    }
+  ]
+}

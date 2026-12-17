@@ -1,0 +1,369 @@
+{
+  "_ayuda": [
+    "Este archivo es lo único que hay que tocar: el HTML lee de aquí todo lo que se ve.",
+    "intro: el párrafo que sale con el globo del principio, sin título. En el globo, un punto rojo por cada país o región que nombra el texto (o los de \"lugar\", si se pone), más los de \"añadir\" («Estados Unidos, Dinamarca»), los países con puntos de manifestaciones y los cambios de gobierno marcados en los JSON de gobiernos (\"manifestaciones\": false o \"cambios_de_gobierno\": false los quitan). Cada punto sale cuando el globo lo pone de frente.",
+    "Cada capítulo: capitulo (número o texto), titulo-capitulo, lugar, textos-capitulo y url-fotos (opcional).",
+    "lugar: un país («Irán»), varios separados por comas («Hungría, Serbia, Alemania»), una zona (Gaza, Cisjordania) o una región: Europa, África, Asia, Oceanía, América del Norte, América del Sur, Latinoamérica, Oriente Próximo o Unión Europea.",
+    "etiqueta (opcional): false quita los nombres del mapa; una lista los cambia por orden («Israel, Cisjordania, Gaza») y cada uno puede ser {\"texto\": …, \"lat\": …, \"lon\": …} para ponerlo donde se quiera.",
+    "centro [longitud, latitud] y zoom (opcionales): fijan el encuadre a mano (2 = el globo entero, 4 = un país grande, 6 = uno pequeño).",
+    "puntos-calor (opcional): puntitos azules que aparecen uno a uno, sin texto ni interacción. Un {\"lat\": …, \"lon\": …} por punto; \"peso\" opcional (1 por defecto) para que uno sea más grande.",
+    "señalar (opcional): rodea un sitio con un círculo y pone su nombre al lado, por ejemplo [{\"texto\": \"Estrecho de Ormuz\", \"lat\": 26.55, \"lon\": 56.35, \"radio-km\": 75, \"lado\": \"abajo\"}]. \"lado\" puede ser arriba, abajo, izquierda o derecha; \"punto\": true añade un punto en el centro. Puede haber varios.",
+    "gobiernos (opcional): la ruta de un JSON de gobiernos (como gobiernoslatam.json, junto a este archivo). Solo salen los territorios que estén en el «lugar» del capítulo. Con \"colorear\": true, cada uno va del color del bloque de su gobierno y los que tienen \"marcar\": true, con contorno negro; con \"colorear\": false, todos en blanco con contorno negro. Al pasar por encima (o pulsar), su popup.",
+    "En el JSON de gobiernos, cada territorio lleva \"nombre\" (el título del popup) e \"id\" (ISO3 o el de «geometrias», como DE-ST). Para el popup: \"gobernantes\" en orden, cada uno con \"nombre\", \"bloque\" y \"desde\"/\"hasta\" (AAAA-MM-DD; con uno solo sale «Nombre, desde AAAA»); o \"escanos\" (minihemiciclo: [{\"partido\", \"escanos\"}], el primero en negro, el segundo en gris y «Resto» en gris claro) y \"texto\" (un párrafo corto, con <strong> en nombres y cifras). Opcionales: \"eleccion\" y \"nota\". Arriba: \"titulo_colores\", \"leyenda\" y \"pista\", los textos de la esquina del mapa, y \"colores_partidos\" ({\"AfD\": \"#009ee0\", …}): el color de cada partido en el minihemiciclo y en el texto, donde su nombre sale en ese color y en negrita.",
+    "contorno (opcional): false quita el contorno propio de lo destacado y deja solo las líneas de la capa de fronteras (para que no salgan dobles).",
+    "excluir (opcional): «Altos del Golán» deja el Golán fuera de Israel (gris), cortado por la línea en disputa de la capa de fronteras.",
+    "geometrias: contornos que no son países (por ejemplo, Sajonia, DE-SN). Cada uno con id, nombre y alias; se pueden poner en «lugar» por su nombre y un JSON de gobiernos los encuentra por su id_territorio.",
+    "textos-capitulo: una llave por texto (texto-1, texto-2…). Cada llave es un paso del scroll. Si una llave lleva una lista [\"…\", \"…\"], son varios párrafos en el mismo paso. Se puede usar <strong> y <em>.",
+    "url-fotos: foto-1, foto-2… cada una con url y pie-de-foto. Sin fotos, se quita la llave o se deja vacía: {}.",
+    "Las llaves que empiezan por _ no se leen.",
+    "fotos_borrosas: true deja las fotos de las galerías borrosas e irreconocibles (provisional); false, o quitar la llave, las enseña normales."
+  ],
+  "titular": "El mundo en 2026",
+  "entradilla": "Un recorrido por los acontecimientos internacionales del año, <strong>de Irán a Latinoamérica</strong>",
+  "intro": {
+    "texto": "Guerras, relevos de gobierno y crisis humanitarias: <strong>Irán</strong>, <strong>Venezuela</strong>, <strong>Groenlandia</strong>, los <strong>Países Bajos</strong>, <strong>Myanmar</strong>, <strong>Israel</strong> y <strong>Gaza</strong>, <strong>Hungría</strong>, <strong>Serbia</strong>, <strong>Sajonia-Anhalt</strong>, la <strong>República Democrática del Congo</strong> y buena parte de Latinoamérica marcaron el año internacional.",
+    "añadir": "Estados Unidos, Dinamarca"
+  },
+  "capitulos": [
+    {
+      "capitulo": 1,
+      "titulo-capitulo": "Guerra en Irán",
+      "lugar": "Irán",
+      "señalar": [{ "texto": "Estrecho de Ormuz", "lat": 26.55, "lon": 56.35, "radio-km": 90, "lado": "abajo" }],
+      "textos-capitulo": {
+        "texto-1": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat, <strong>duis aute irure dolor</strong> in reprehenderit in voluptate velit esse cillum dolore.",
+        "texto-2": "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.",
+        "texto-3": "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui <strong>dolorem ipsum quia dolor</strong> sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-01a/1200/800",
+          "pie-de-foto": "Pie de foto provisional de una imagen de recurso. Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-01b/1200/800",
+          "pie-de-foto": "Segunda imagen de recurso, con su pie de foto provisional. Sed do eiusmod tempor incididunt."
+        },
+        "foto-3": {
+          "url": "https://picsum.photos/seed/i-mun-01c/1200/800",
+          "pie-de-foto": "Tercera imagen de recurso. Ut enim ad minim veniam, quis nostrud exercitation."
+        }
+      }
+    },
+    {
+      "capitulo": 2,
+      "titulo-capitulo": "Nueva era en Venezuela",
+      "lugar": "Venezuela",
+      "textos-capitulo": {
+        "texto-1": "Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur. Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui <strong>dolorem eum fugiat</strong> quo voluptas nulla pariatur."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-02a/1200/800",
+          "pie-de-foto": "Imagen de recurso con un pie de foto provisional. At vero eos et accusamus et iusto odio dignissimos."
+        }
+      }
+    },
+    {
+      "capitulo": 3,
+      "titulo-capitulo": "Crisis en Groenlandia",
+      "lugar": "Groenlandia",
+      "textos-capitulo": {
+        "texto-1": "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.",
+        "texto-2": "Et harum quidem rerum facilis est et expedita distinctio. Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod maxime <strong>placeat facere possimus</strong>, omnis voluptas assumenda est, omnis dolor repellendus."
+      }
+    },
+    {
+      "capitulo": 4,
+      "titulo-capitulo": "TPI bajo asedio",
+      "lugar": "Países Bajos",
+      "señalar": [{ "texto": "Sede del TPI", "lat": 52.1063, "lon": 4.3246, "radio-km": 10, "lado": "izquierda", "punto": true }],
+      "textos-capitulo": {
+        "texto-1": "Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae. Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut <strong>perferendis doloribus asperiores</strong> repellat."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-04a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: temporibus autem quibusdam et aut officiis."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-04b/1200/800",
+          "pie-de-foto": "Otra imagen de recurso. Itaque earum rerum hic tenetur a sapiente delectus."
+        }
+      }
+    },
+    {
+      "capitulo": 5,
+      "titulo-capitulo": "Condena por genocidio",
+      "lugar": "Myanmar",
+      "textos-capitulo": {
+        "texto-1": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent libero, sed cursus ante dapibus diam. Sed nisi, nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum, praesent mauris, fusce nec tellus sed augue semper porta. Mauris massa, vestibulum lacinia arcu eget nulla.",
+        "texto-2": "Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur sodales ligula in libero, sed dignissim lacinia nunc. Curabitur tortor, pellentesque nibh, aenean quam. In scelerisque sem at dolor, <strong>maecenas mattis</strong>, sed convallis tristique sem."
+      },
+      "url-fotos": {}
+    },
+    {
+      "capitulo": 6,
+      "titulo-capitulo": "Impasse en Gaza y cambios en Israel",
+      "lugar": "Israel, Cisjordania, Gaza",
+      "contorno": false,
+      "excluir": "Altos del Golán",
+      "textos-capitulo": {
+        "texto-1": "Proin ut ligula vel nunc egestas porttitor. Morbi lectus risus, iaculis vel, suscipit quis, luctus non, massa. Fusce ac turpis quis ligula lacinia aliquet. Mauris ipsum, nulla metus metus, ullamcorper vel, tincidunt sed, euismod in, nibh. Quisque volutpat condimentum velit, <strong>class aptent taciti</strong> sociosqu.",
+        "texto-2": [
+          "Nam nec ante. Sed lacinia, urna non tincidunt mattis, tortor neque adipiscing diam, a cursus ipsum ante quis turpis. Nulla facilisi, ut fringilla.",
+          "Suspendisse potenti. Nunc feugiat mi a tellus consequat imperdiet. Vestibulum sapien, proin quam, etiam ultrices suscipit justo."
+        ],
+        "texto-3": "Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; morbi lacinia molestie dui. Praesent blandit dolor, sed non quam. In vel mi sit amet augue congue elementum. Morbi in ipsum sit amet pede facilisis laoreet, donec lacus nunc, <strong>viverra nec blandit vel</strong>, egestas et augue."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-06a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: proin ut ligula vel nunc egestas porttitor."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-06b/1200/800",
+          "pie-de-foto": "Imagen de recurso. Morbi lectus risus, iaculis vel, suscipit quis, luctus non, massa."
+        },
+        "foto-3": {
+          "url": "https://picsum.photos/seed/i-mun-06c/1200/800",
+          "pie-de-foto": "Imagen de recurso. Fusce ac turpis quis ligula lacinia aliquet."
+        }
+      }
+    },
+    {
+      "capitulo": 7,
+      "titulo-capitulo": "Manifestaciones en Europa",
+      "lugar": "Europa",
+      "etiqueta": false,
+      "puntos-calor": [
+        { "lat": 43.2, "lon": -8.5 },
+        { "lat": 43.3, "lon": -5.9 },
+        { "lat": 43.4, "lon": -3.8 },
+        { "lat": 43.2, "lon": -2.9 },
+        { "lat": 43.3, "lon": -2.0 },
+        { "lat": 42.8, "lon": -2.7 },
+        { "lat": 41.5, "lon": -8.1 },
+        { "lat": 41.1, "lon": -8.6 },
+        { "lat": 40.2, "lon": -8.1 },
+        { "lat": 41.6, "lon": -4.7 },
+        { "lat": 40.5, "lon": -2.7 },
+        { "lat": 38.6, "lon": -9.1 },
+        { "lat": 41.4, "lon": 2.2 },
+        { "lat": 42.0, "lon": 2.8 },
+        { "lat": 40.0, "lon": -0.1 },
+        { "lat": 39.5, "lon": -0.4 },
+        { "lat": 38.4, "lon": -0.4 },
+        { "lat": 37.3, "lon": -6.0 },
+        { "lat": 36.6, "lon": -6.1 },
+        { "lat": 36.4, "lon": -6.3 },
+        { "lat": 36.7, "lon": -4.4 },
+        { "lat": 37.2, "lon": -3.6 },
+        { "lat": 38.0, "lon": 23.7 },
+        { "lat": 53.2, "lon": -6.4 },
+        { "lat": 51.7, "lon": -8.6 },
+        { "lat": 49.1, "lon": -0.5 },
+        { "lat": 48.0, "lon": -1.7 },
+        { "lat": 47.2, "lon": -1.6 },
+        { "lat": 48.8, "lon": 2.3 },
+        { "lat": 50.6, "lon": 3.6 },
+        { "lat": 51.0, "lon": 4.0 },
+        { "lat": 50.4, "lon": 4.4 },
+        { "lat": 50.6, "lon": 5.6 },
+        { "lat": 48.6, "lon": 7.7 },
+        { "lat": 47.3, "lon": 6.0 },
+        { "lat": 44.8, "lon": -0.6 },
+        { "lat": 43.6, "lon": 1.4 },
+        { "lat": 38.2, "lon": -8.6 },
+        { "lat": 40.4, "lon": -3.7 },
+        { "lat": 45.8, "lon": 4.8 },
+        { "lat": 45.2, "lon": 5.7 },
+        { "lat": 43.3, "lon": 5.4 },
+        { "lat": 45.1, "lon": 7.7 },
+        { "lat": 44.4, "lon": 8.9 },
+        { "lat": 45.6, "lon": 10.2 },
+        { "lat": 45.5, "lon": 11.0 },
+        { "lat": 45.5, "lon": 11.6 },
+        { "lat": 45.7, "lon": 12.3 },
+        { "lat": 44.6, "lon": 11.4 },
+        { "lat": 43.8, "lon": 11.3 },
+        { "lat": 42.0, "lon": 12.5 },
+        { "lat": 39.3, "lon": 9.1 },
+        { "lat": 48.2, "lon": 16.4 },
+        { "lat": 41.2, "lon": 20.6 },
+        { "lat": 40.6, "lon": 22.9 },
+        { "lat": 38.2, "lon": 21.8 },
+        { "lat": 37.8, "lon": 24.3 },
+        { "lat": 50.6, "lon": 3.0 },
+        { "lat": 49.2, "lon": 0.0 },
+        { "lat": 48.9, "lon": 3.1 },
+        { "lat": 48.6, "lon": 8.1 },
+        { "lat": 47.3, "lon": 5.0 },
+        { "lat": 47.3, "lon": 6.4 },
+        { "lat": 47.6, "lon": 6.9 },
+        { "lat": 47.8, "lon": 7.3 },
+        { "lat": 45.8, "lon": 1.2 },
+        { "lat": 45.2, "lon": 0.7 },
+        { "lat": 44.8, "lon": -0.3 },
+        { "lat": 43.6, "lon": 1.9 },
+        { "lat": 43.6, "lon": 3.9 },
+        { "lat": 45.8, "lon": 5.6 },
+        { "lat": 45.0, "lon": 4.9 },
+        { "lat": 43.4, "lon": 5.9 },
+        { "lat": 43.1, "lon": 5.9 },
+        { "lat": 45.1, "lon": 8.1 },
+        { "lat": 45.5, "lon": 9.2 },
+        { "lat": 45.7, "lon": 9.7 },
+        { "lat": 45.3, "lon": 9.8 },
+        { "lat": 44.5, "lon": 11.7 },
+        { "lat": 43.8, "lon": 11.6 },
+        { "lat": 41.9, "lon": 12.9 },
+        { "lat": 41.5, "lon": 14.1 },
+        { "lat": 40.9, "lon": 14.3 },
+        { "lat": 40.8, "lon": 14.7 },
+        { "lat": 41.8, "lon": 15.8 },
+        { "lat": 40.3, "lon": 16.7 },
+        { "lat": 39.0, "lon": 16.2 },
+        { "lat": 38.2, "lon": 13.4 },
+        { "lat": 41.5, "lon": -8.5 },
+        { "lat": 41.2, "lon": -8.0 },
+        { "lat": 40.1, "lon": -8.4 },
+        { "lat": 38.7, "lon": -8.4 },
+        { "lat": 52.3, "lon": 4.9 },
+        { "lat": 53.5, "lon": 9.9 },
+        { "lat": 52.5, "lon": 13.4 },
+        { "lat": 51.3, "lon": 12.4 },
+        { "lat": 50.1, "lon": 8.6 },
+        { "lat": 49.4, "lon": 11.1 },
+        { "lat": 48.8, "lon": 9.2 },
+        { "lat": 48.2, "lon": 11.6 },
+        { "lat": 50.8, "lon": 4.5 },
+        { "lat": 51.4, "lon": 7.0 },
+        { "lat": 50.1, "lon": 9.0 },
+        { "lat": 44.8, "lon": 20.5 },
+        { "lat": 42.1, "lon": 19.5 },
+        { "lat": 41.3, "lon": 19.8 },
+        { "lat": 40.6, "lon": 20.8 },
+        { "lat": 28.4, "lon": -16.3 },
+        { "lat": 28.1, "lon": -15.4 }
+      ],
+      "textos-capitulo": {
+        "texto-1": "Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Vestibulum tortor quam, feugiat vitae, ultricies eget, tempor sit amet, ante. Donec eu libero sit amet quam egestas semper. Aenean ultricies mi vitae est, <strong>mauris placerat eleifend leo</strong>, quisque sit amet est et sapien.",
+        "texto-2": "Morbi in sem quis dui placerat ornare. Pellentesque odio nisi, euismod in, pharetra a, ultricies in, diam. Sed arcu. Cras consequat. Praesent dapibus, neque id cursus faucibus, tortor neque egestas augue, eu vulputate magna eros eu erat. Aliquam erat volutpat, nam dui mi, tincidunt quis, accumsan porttitor."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-07a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: pellentesque habitant morbi tristique."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-07b/1200/800",
+          "pie-de-foto": "Imagen de recurso. Donec eu libero sit amet quam egestas semper."
+        }
+      }
+    },
+    {
+      "capitulo": 8,
+      "titulo-capitulo": "La derecha sube y baja",
+      "lugar": "Hungría, Serbia, Sajonia-Anhalt",
+      "gobiernos": "gobiernoseuropa.json",
+      "textos-capitulo": {
+        "texto-1": "Fusce convallis metus id felis luctus adipiscing. Pellentesque egestas, neque sit amet convallis pulvinar, justo nulla eleifend augue, ac auctor orci leo non est. <strong>Quisque id mi</strong>. Ut tincidunt tincidunt erat, etiam feugiat lorem non metus. Vestibulum dapibus nunc ac augue, curabitur vestibulum aliquam leo.",
+        "texto-2": "Praesent egestas neque eu enim. In hac habitasse platea dictumst. Fusce a quam, etiam ut purus mattis mauris sodales aliquam. Curabitur nisi, quisque malesuada placerat nisl. Nam ipsum risus, rutrum vitae, vestibulum eu, molestie vel, lacus. Sed augue ipsum, egestas nec, vestibulum et, malesuada adipiscing, dui.",
+        "texto-3": "Vestibulum facilisis, purus nec pulvinar iaculis, ligula mi congue nunc, vitae euismod ligula urna in dolor. Mauris sollicitudin fermentum libero. Praesent nonummy mi in odio. Nunc interdum lacus sit amet orci, <strong>vestibulum rutrum</strong>, mi nec elementum vehicula, eros quam gravida nisl."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-08a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: fusce convallis metus id felis luctus adipiscing."
+        }
+      }
+    },
+    {
+      "capitulo": 9,
+      "titulo-capitulo": "La mayor epidemia de ébola, en la RDC",
+      "lugar": "República Democrática del Congo",
+      "textos-capitulo": {
+        "texto-1": "Cras ultricies mi eu turpis hendrerit fringilla. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; in ac dui quis mi consectetuer lacinia. Nam pretium turpis et arcu. Duis arcu tortor, suscipit eget, imperdiet nec, imperdiet iaculis, ipsum. <strong>Sed aliquam ultrices mauris</strong>."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-09a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: cras ultricies mi eu turpis hendrerit fringilla."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-09b/1200/800",
+          "pie-de-foto": "Imagen de recurso. Nam pretium turpis et arcu, duis arcu tortor."
+        }
+      }
+    },
+    {
+      "capitulo": 10,
+      "titulo-capitulo": "Ola derechista en Latinoamérica",
+      "lugar": "Latinoamérica",
+      "etiqueta": false,
+      "gobiernos": "gobiernoslatam.json",
+      "textos-capitulo": {
+        "texto-1": "Integer ante arcu, accumsan a, consectetuer eget, posuere ut, mauris. Praesent adipiscing. Phasellus ullamcorper ipsum rutrum nunc. Nunc nonummy metus. Vestibulum volutpat pretium libero. Cras id dui. Aenean ut eros et nisl sagittis vestibulum, <strong>nullam nulla eros</strong>, ultricies sit amet, nonummy id, imperdiet feugiat, pede.",
+        "texto-2": "Sed lectus. Donec mollis hendrerit risus. Phasellus nec sem in justo pellentesque facilisis. Etiam imperdiet imperdiet orci. Nunc nec neque. Phasellus leo dolor, tempus non, auctor et, hendrerit quis, nisi. Curabitur ligula sapien, tincidunt non, euismod vitae, posuere imperdiet, leo. Maecenas malesuada."
+      },
+      "url-fotos": {
+        "foto-1": {
+          "url": "https://picsum.photos/seed/i-mun-10a/1200/800",
+          "pie-de-foto": "Imagen de recurso. Pie de foto provisional: integer ante arcu, accumsan a, consectetuer eget."
+        },
+        "foto-2": {
+          "url": "https://picsum.photos/seed/i-mun-10b/1200/800",
+          "pie-de-foto": "Imagen de recurso. Phasellus ullamcorper ipsum rutrum nunc."
+        },
+        "foto-3": {
+          "url": "https://picsum.photos/seed/i-mun-10c/1200/800",
+          "pie-de-foto": "Imagen de recurso. Vestibulum volutpat pretium libero, cras id dui."
+        }
+      }
+    }
+  ],
+  "notas": [],
+  "fuentes": [
+    "Por completar"
+  ],
+  "firma": "Europa Press (2026)",
+  "fotos_borrosas": true,
+  "geometrias": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "DE-ST",
+          "nombre": "Sajonia-Anhalt",
+          "alias": [
+            "Sachsen-Anhalt"
+          ]
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [[11.636,53.039],[11.622,53.022],[11.681,53.012],[11.694,52.984],[11.763,52.995],[11.807,52.96],[11.851,52.955],[11.832,52.928],[11.897,52.902],[11.983,52.883],[12.097,52.891],[12.112,52.878],[12.111,52.867],[12.175,52.872],[12.214,52.855],[12.234,52.81],[12.195,52.779],[12.209,52.752],[12.19,52.736],[12.228,52.69],[12.226,52.673],[12.205,52.641],[12.162,52.636],[12.151,52.58],[12.123,52.553],[12.162,52.549],[12.146,52.532],[12.156,52.516],[12.193,52.519],[12.212,52.542],[12.256,52.514],[12.295,52.516],[12.287,52.484],[12.248,52.445],[12.257,52.427],[12.232,52.386],[12.235,52.35],[12.206,52.302],[12.209,52.279],[12.248,52.252],[12.222,52.232],[12.199,52.194],[12.256,52.131],[12.299,52.11],[12.361,52.058],[12.365,52.04],[12.426,52.01],[12.472,52.02],[12.562,51.972],[12.608,51.965],[12.667,51.994],[12.795,51.946],[12.844,51.942],[12.877,51.911],[12.962,51.904],[12.992,51.882],[13.066,51.853],[13.132,51.858],[13.161,51.844],[13.179,51.861],[13.237,51.855],[13.158,51.782],[13.159,51.741],[13.182,51.709],[13.178,51.697],[13.082,51.638],[13.062,51.615],[13.009,51.637],[12.978,51.628],[12.902,51.655],[12.891,51.67],[12.862,51.668],[12.782,51.627],[12.715,51.638],[12.662,51.601],[12.545,51.596],[12.452,51.604],[12.443,51.601],[12.431,51.572],[12.356,51.568],[12.298,51.551],[12.235,51.562],[12.225,51.544],[12.195,51.529],[12.191,51.47],[12.156,51.446],[12.185,51.331],[12.146,51.314],[12.133,51.289],[12.142,51.253],[12.165,51.227],[12.168,51.197],[12.153,51.17],[12.184,51.164],[12.179,51.137],[12.211,51.112],[12.218,51.091],[12.265,51.084],[12.244,51.036],[12.276,51.013],[12.217,50.954],[12.219,50.937],[12.201,50.928],[12.154,50.953],[12.126,50.944],[12.068,50.956],[11.998,50.949],[11.931,50.998],[11.861,51.023],[11.739,51.015],[11.697,51.064],[11.694,51.088],[11.668,51.101],[11.535,51.1],[11.505,51.089],[11.43,51.097],[11.417,51.122],[11.428,51.129],[11.42,51.16],[11.389,51.19],[11.333,51.216],[11.346,51.229],[11.422,51.244],[11.452,51.271],[11.367,51.357],[11.289,51.389],[10.999,51.409],[10.973,51.418],[10.965,51.428],[10.972,51.467],[10.945,51.5],[10.947,51.523],[10.912,51.565],[10.919,51.576],[10.952,51.577],[10.942,51.599],[10.803,51.633],[10.698,51.637],[10.669,51.67],[10.661,51.711],[10.619,51.759],[10.582,51.784],[10.58,51.845],[10.64,51.884],[10.635,51.912],[10.613,51.925],[10.618,51.943],[10.645,51.957],[10.59,51.976],[10.57,52.007],[10.622,52.011],[10.661,52.045],[10.963,52.06],[10.969,52.084],[10.949,52.1],[11.014,52.119],[11.048,52.14],[11.058,52.153],[11.054,52.168],[11.027,52.178],[11.021,52.194],[11.037,52.211],[11.078,52.221],[11.085,52.231],[11.078,52.251],[11.064,52.244],[11.061,52.261],[11.045,52.262],[11.015,52.287],[11.034,52.306],[10.999,52.34],[11.064,52.354],[11.073,52.372],[11.011,52.403],[10.939,52.462],[10.953,52.494],[11.002,52.498],[10.946,52.563],[10.948,52.589],[10.977,52.616],[10.957,52.623],[10.928,52.614],[10.837,52.71],[10.801,52.722],[10.794,52.748],[10.757,52.786],[10.759,52.835],[10.795,52.846],[10.886,52.847],[10.942,52.859],[10.989,52.882],[10.999,52.906],[11.015,52.912],[11.214,52.898],[11.253,52.876],[11.409,52.905],[11.47,52.94],[11.502,52.944],[11.496,52.969],[11.51,53.004],[11.562,53.01],[11.581,53.043],[11.626,53.05],[11.636,53.039]]
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "DE-SN",
+          "nombre": "Sajonia",
+          "alias": [
+            "Sachsen"
+          ]
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [[12.978,51.628],[13.015,51.635],[13.115,51.585],[13.137,51.587],[13.169,51.571],[13.165,51.545],[13.196,51.529],[13.21,51.496],[13.189,51.476],[13.2,51.458],[13.198,51.433],[13.174,51.407],[13.188,51.385],[13.219,51.403],[13.252,51.385],[13.411,51.421],[13.458,51.407],[13.534,51.364],[13.766,51.348],[13.97,51.359],[14.044,51.428],[14.067,51.474],[14.106,51.506],[14.159,51.527],[14.221,51.536],[14.269,51.532],[14.339,51.51],[14.509,51.557],[14.595,51.562],[14.663,51.542],[14.707,51.541],[14.732,51.516],[14.911,51.469],[14.945,51.449],[14.955,51.435],[14.947,51.423],[14.961,51.335],[15.019,51.272],[15.014,51.243],[15.022,51.237],[14.991,51.189],[14.98,51.123],[14.96,51.105],[14.955,51.064],[14.86,50.917],[14.81,50.877],[14.81,50.858],[14.775,50.813],[14.7,50.816],[14.613,50.846],[14.612,50.871],[14.635,50.909],[14.629,50.921],[14.562,50.906],[14.55,50.912],[14.576,50.951],[14.574,50.975],[14.542,50.999],[14.503,51.009],[14.482,51.037],[14.462,51.02],[14.398,51.013],[14.357,51.032],[14.288,51.037],[14.264,51.021],[14.238,50.982],[14.304,50.97],[14.293,50.953],[14.318,50.938],[14.382,50.921],[14.376,50.896],[14.347,50.88],[14.232,50.879],[14.191,50.848],[14.035,50.803],[13.96,50.802],[13.923,50.78],[13.893,50.78],[13.879,50.764],[13.882,50.743],[13.835,50.724],[13.557,50.707],[13.516,50.691],[13.527,50.676],[13.523,50.662],[13.493,50.643],[13.498,50.629],[13.448,50.597],[13.407,50.601],[13.369,50.628],[13.322,50.602],[13.306,50.576],[13.285,50.569],[13.232,50.582],[13.199,50.525],[13.16,50.497],[13.01,50.493],[12.997,50.434],[12.953,50.404],[12.918,50.405],[12.817,50.443],[12.738,50.432],[12.692,50.395],[12.625,50.4],[12.51,50.389],[12.475,50.369],[12.467,50.342],[12.398,50.315],[12.336,50.259],[12.334,50.243],[12.309,50.217],[12.314,50.167],[12.283,50.162],[12.254,50.217],[12.229,50.237],[12.242,50.248],[12.24,50.257],[12.178,50.269],[12.169,50.303],[12.149,50.312],[12.101,50.314],[11.989,50.349],[11.981,50.385],[11.941,50.415],[11.905,50.415],[11.9,50.429],[11.934,50.442],[11.948,50.462],[11.945,50.475],[11.926,50.488],[11.928,50.497],[11.989,50.546],[12.049,50.532],[12.081,50.561],[12.145,50.563],[12.16,50.584],[12.159,50.604],[12.187,50.626],[12.253,50.626],[12.302,50.652],[12.322,50.674],[12.279,50.68],[12.265,50.701],[12.269,50.718],[12.241,50.722],[12.249,50.743],[12.289,50.763],[12.257,50.782],[12.258,50.793],[12.331,50.806],[12.371,50.826],[12.424,50.824],[12.508,50.882],[12.611,50.87],[12.647,50.9],[12.602,50.952],[12.532,50.98],[12.491,51.028],[12.484,51.058],[12.329,51.088],[12.265,51.084],[12.215,51.095],[12.211,51.112],[12.179,51.137],[12.184,51.164],[12.153,51.17],[12.168,51.197],[12.165,51.227],[12.142,51.253],[12.133,51.289],[12.146,51.314],[12.179,51.323],[12.186,51.337],[12.157,51.449],[12.191,51.47],[12.195,51.529],[12.225,51.544],[12.235,51.562],[12.298,51.551],[12.356,51.568],[12.431,51.572],[12.443,51.601],[12.452,51.604],[12.545,51.596],[12.662,51.601],[12.715,51.638],[12.782,51.627],[12.862,51.668],[12.891,51.67],[12.902,51.655],[12.978,51.628]]
+          ]
+        }
+      }
+    ]
+  }
+}
